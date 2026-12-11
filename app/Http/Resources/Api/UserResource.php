@@ -5,6 +5,7 @@ namespace App\Http\Resources\Api;
 use App\Models\User;
 use App\Notifications\WeeklySummary;
 use App\Services\Access\AccessSources;
+use App\Services\Nutrition\NutritionAccess;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -59,6 +60,7 @@ class UserResource extends JsonResource
                 'enforced' => (bool) config('subscriptions.enforced'),
                 'signup_trial_days' => User::signupTrialDays(),
             ],
+            'nutrition' => NutritionAccess::canOpen($this->resource),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

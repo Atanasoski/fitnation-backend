@@ -69,4 +69,12 @@ return [
         'service_id' => env('APPLE_SERVICE_ID'), // web Service ID, e.g. com.fitnation.app.web
     ],
 
+    'deficit' => [
+        // Deficit, the nutrition tracker the app opens as Nutrition (issue #160;
+        // who may open it is config/nutrition.php). The secret is shared: Deficit
+        // holds the same NUTRITION_LINK_SECRET, and we send it as a bearer token.
+        'url' => env('DEFICIT_URL'),
+        'secret' => env('NUTRITION_LINK_SECRET'),
+    ],
+
 ];

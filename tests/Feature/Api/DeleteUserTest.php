@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Api;
 
+use App\Jobs\ForgetNutritionMember;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class DeleteUserTest extends TestCase
@@ -75,6 +77,32 @@ class DeleteUserTest extends TestCase
         $this->actingAs($user, 'sanctum')->deleteJson('/api/user', [])->assertNoContent();
 
         $this->assertSoftDeleted('users', ['id' => $user->id]);
+    }
+
+    /**
+     * Nutrition (issue #160): Deficit is told in the background, so the
+     * account Nutrition made goes too.
+     */
+    public function test_deleting_an_account_queues_telling_deficit(): void
+    {
+        config(['services.deficit.url' => 'https://deficit.test', 'services.deficit.secret' => 'shared-secret']);
+        Queue::fake([ForgetNutritionMember::class]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user, 'sanctum')->deleteJson('/api/user', [])->assertNoContent();
+
+        Queue::assertPushed(ForgetNutritionMember::class, fn (ForgetNutritionMember $job) => $job->userId === $user->id);
+    }
+
+    public function test_deleting_an_account_queues_nothing_while_nutrition_is_not_configured(): void
+    {
+        config(['services.deficit.url' => null, 'services.deficit.secret' => null]);
+        Queue::fake([ForgetNutritionMember::class]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user, 'sanctum')->deleteJson('/api/user', [])->assertNoContent();
+
+        Queue::assertNotPushed(ForgetNutritionMember::class);
     }
 
     public function test_delete_requires_authentication(): void

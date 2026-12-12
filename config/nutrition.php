@@ -11,20 +11,13 @@ return [
     |
     | Members open Nutrition, Deficit's nutrition tracker, from the Profile tab,
     | inside the app (issue #160; Deficit's address and the shared secret are
-    | config/services.php, `deficit`). Testers first: unless `open_to` is
-    | `everyone`, only the account ids in `testers` may open it, so a typo
-    | opens it to nobody. Either way the member needs one of these Access
-    | Sources (CONTEXT.md), which read the same whether or not subscriptions
-    | are enforced. Leaving one out hides Nutrition from its members.
+    | config/services.php, `deficit`). An admin turns it on per partner, in
+    | the partner form (issue #163), and the member also needs one of these
+    | Access Sources (CONTEXT.md), which read the same whether or not
+    | subscriptions are enforced. Leaving one out hides Nutrition from its
+    | members.
     |
     */
-
-    'open_to' => env('NUTRITION_OPEN_TO', 'testers'),
-
-    'testers' => array_values(array_filter(array_map(
-        'intval',
-        explode(',', (string) env('NUTRITION_TESTERS', '')),
-    ))),
 
     'access_sources' => [
         // Paying: a store subscription, its trial, cancelled with paid time

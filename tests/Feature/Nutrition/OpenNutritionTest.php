@@ -5,6 +5,7 @@ namespace Tests\Feature\Nutrition;
 use App\Enums\FitnessGoal;
 use App\Enums\Gender;
 use App\Enums\UnitSystem;
+use App\Models\Partner;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -33,7 +34,6 @@ class OpenNutritionTest extends TestCase
         config([
             'services.deficit.url' => 'https://deficit.test',
             'services.deficit.secret' => 'shared-secret',
-            'nutrition.open_to' => 'everyone',
         ]);
     }
 
@@ -94,7 +94,7 @@ class OpenNutritionTest extends TestCase
     {
         Http::preventStrayRequests();
         Http::fake([self::LOGINS => Http::response(['data' => ['url' => self::LINK]], 201)]);
-        $user = User::factory()->entitled()->create();
+        $user = User::factory()->entitled()->create(['partner_id' => Partner::factory()->withNutrition()->create()->id]);
         $user->profile()->delete();
 
         $this->open($user)->assertOk();
@@ -112,8 +112,7 @@ class OpenNutritionTest extends TestCase
     {
         Http::preventStrayRequests();
         Http::fake();
-        $user = $this->member();
-        config(['nutrition.open_to' => 'testers', 'nutrition.testers' => []]);
+        $user = User::factory()->entitled()->create(['partner_id' => Partner::factory()->create()->id]);
 
         $response = $this->open($user);
 
@@ -203,7 +202,7 @@ class OpenNutritionTest extends TestCase
         Http::preventStrayRequests();
         Http::fake([self::LOGINS => Http::response(['data' => ['url' => self::LINK]], 201)]);
         $user = $this->member();
-        $other = User::factory()->entitled()->create();
+        $other = User::factory()->entitled()->create(['partner_id' => $user->partner_id]);
 
         for ($i = 0; $i < 10; $i++) {
             $this->open($user)->assertOk();
@@ -214,13 +213,18 @@ class OpenNutritionTest extends TestCase
     }
 
     /**
-     * A member with access and a known profile; $profile overrides it.
+     * A member with access, of a partner with Nutrition on, and with a known
+     * profile; $profile overrides it.
      *
      * @param  array<string, mixed>  $profile
      */
     private function member(array $profile = []): User
     {
-        $user = User::factory()->entitled()->create(['name' => 'Ana Petrova', 'email' => 'ana@example.com']);
+        $user = User::factory()->entitled()->create([
+            'name' => 'Ana Petrova',
+            'email' => 'ana@example.com',
+            'partner_id' => Partner::factory()->withNutrition()->create()->id,
+        ]);
         $user->profile->update([
             'gender' => Gender::Female,
             'height' => 168,

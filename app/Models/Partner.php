@@ -28,6 +28,7 @@ class Partner extends Model
         'plan_expires_at',
         'geo_prompt_enabled',
         'benefits',
+        'nutrition_enabled',
     ];
 
     protected function casts(): array
@@ -35,6 +36,7 @@ class Partner extends Model
         return [
             'is_active' => 'boolean',
             'geo_prompt_enabled' => 'boolean',
+            'nutrition_enabled' => 'boolean',
             'benefits' => 'array',
             'plan' => PartnerPlan::class,
             'plan_expires_at' => 'datetime',
@@ -152,6 +154,17 @@ class Partner extends Model
     public function paywallOfferingId(): ?string
     {
         return $this->is_active ? $this->paywall_discount_tier?->offeringId() : null;
+    }
+
+    /**
+     * Whether this partner's members see Nutrition in the app, if they also
+     * have access (NutritionAccess). An admin turns it on per partner; the
+     * House Partner's switch covers everyone who joined without a gym. A
+     * deactivated partner gives its members nothing, like the paywall discount.
+     */
+    public function offersNutrition(): bool
+    {
+        return $this->is_active && $this->nutrition_enabled;
     }
 
     /**

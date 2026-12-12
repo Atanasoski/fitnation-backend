@@ -454,6 +454,22 @@ figure for the last transaction, not the amount in the currency the user paid.
 
 _Avoid_: MRR (it implies accounting rules this does not follow), revenue (alone).
 
+## Nutrition
+
+### Nutrition
+
+Deficit, Fit Nation's nutrition tracker, opened inside the app from the Profile
+tab, where a member plans and logs their meals in the same subscription. Deficit
+is a separate app with its own server and accounts: a tap asks this server for a
+one-time login link, and Deficit makes the member's account on their first tap
+from the name, email and profile we send, copied once. Who can open it: while it
+is open to testers only, the users on the tester list; either way, only a user
+whose [Access Source](#access-source) is not None. Deleting an account here
+deletes the one Nutrition made too.
+
+_Avoid_: meal planner (the old one is gone), Deficit (alone: that is the app
+behind it, which also has its own website).
+
 ## Admin
 
 ### Activity Status

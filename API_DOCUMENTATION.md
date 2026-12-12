@@ -24,8 +24,9 @@ This documentation provides complete information about all API resources and end
 17. [Workout Templates](#workout-templates)
 18. [Workout Planner](#workout-planner)
 19. [Workout Sessions](#workout-sessions)
-20. [Complete TypeScript Definitions](#complete-typescript-definitions)
-21. [Error Responses](#error-responses)
+20. [Nutrition](#nutrition)
+21. [Complete TypeScript Definitions](#complete-typescript-definitions)
+22. [Error Responses](#error-responses)
 
 ---
 
@@ -256,6 +257,7 @@ interface GetUserResponse {
       "enforced": true,
       "signup_trial_days": 7
     },
+    "nutrition": false,
     "email_verified_at": "2026-06-20T10:00:00.000000Z",
     "onboarding_completed_at": "2026-06-20T10:05:00.000000Z",
     "created_at": "2026-06-20T09:00:00.000000Z",
@@ -263,6 +265,8 @@ interface GetUserResponse {
   }
 }
 ```
+
+`nutrition` is true when the user can open Nutrition, which shows its row (see [Nutrition](#nutrition)).
 
 ---
 
@@ -272,7 +276,7 @@ DELETE /api/user
 ```
 *Requires authentication*
 
-Permanently removes the authenticated user's account. The user's name and email are anonymized, all active tokens are revoked, and the record is soft-deleted. This action is irreversible.
+Permanently removes the authenticated user's account. The user's name and email are anonymized, all active tokens are revoked, and the record is soft-deleted. This action is irreversible. Deficit is then told from a queued job, so the account [Nutrition](#nutrition) made for the user is deleted too.
 
 **Request Body:**
 ```typescript
@@ -2607,6 +2611,42 @@ Progression behavior:
 
 ---
 
+## Nutrition
+
+Nutrition is Deficit, Fit Nation's nutrition tracker, opened inside the app from the Profile tab (issue #160). The app shows the **Nutrition** row while `GET /api/user` answers `nutrition: true`. A tap asks this server for a one-time login link, and the app opens it in its Nutrition screen, so the member never sees a login screen. Deficit makes the member's account on their first tap.
+
+**Who can open it** (`config/nutrition.php`): while `NUTRITION_OPEN_TO` is `testers`, only the user IDs in `NUTRITION_TESTERS`; with `everyone`, every user. Either way, only a user whose `access_source` is not `none`, whether or not subscriptions are enforced.
+
+### Open Nutrition
+```
+POST /api/nutrition/open
+```
+*Requires authentication and a subscription. Throttled to 10 requests per minute per user (`429` beyond).*
+
+Checks that the member can open Nutrition, then asks Deficit for their login link. No request body. The link works once, for 60 seconds. Add the phone's look when opening it: `&theme=light` or `&theme=dark`.
+
+**Response `200`:**
+```json
+{
+  "url": "https://deficit.fitnation.mk/fitnation/login?code=…"
+}
+```
+
+**Errors:**
+
+| Status | `code` | Meaning |
+|--------|--------|---------|
+| `403` | `subscription_required` | The paywall: the user has no access. |
+| `403` | `nutrition_unavailable` | The user can't open Nutrition: not a tester, or no access source. Deficit isn't asked. |
+| `503` | `nutrition_failed` | Deficit couldn't be reached or refused, or the server has no `DEFICIT_URL` or `NUTRITION_LINK_SECRET`. Show "Nutrition isn't available right now." with Try again. |
+| `429` | — | Throttled. |
+
+Deficit gets the user's ID, name ("Member" when it's empty), email, and from the profile the gender, height in centimetres, weight in kilograms (both as stored, whatever the Unit System), fitness goal and workout length. It uses them once, to make the account and fill in its welcome screens.
+
+**Deleting an account** (`DELETE /api/user`) also tells Deficit, from a queued job, so the account Nutrition made goes too.
+
+---
+
 ## Complete TypeScript Definitions
 
 ### Enums and Constants
@@ -2660,6 +2700,7 @@ interface UserResource {
   push_enabled: boolean;                   // global push switch — see Notifications
   entitlements: Entitlement[];             // active entitlements — source of truth for access
   subscription: SubscriptionSummary;       // supplementary subscription detail (see below)
+  nutrition: boolean;                      // can open Nutrition: shows its row (see Nutrition)
   created_at: string;                      // ISO 8601
   updated_at: string;                      // ISO 8601
 }

@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\GymJoinController;
 use App\Http\Controllers\Api\JoinPromptDismissalController;
 use App\Http\Controllers\Api\MuscleGroupController;
 use App\Http\Controllers\Api\NotificationSettingsController;
+use App\Http\Controllers\Api\NutritionController;
 use App\Http\Controllers\Api\OnboardingController;
 use App\Http\Controllers\Api\PartnerController;
 use App\Http\Controllers\Api\PasswordResetController;
@@ -110,6 +111,11 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
 
         // Fitness metrics
         Route::get('/user/fitness-metrics', [FitnessMetricsController::class, 'index']);
+
+        // Nutrition (issue #160): a one-time login link to Deficit for a member
+        // who taps Nutrition. Throttled per user: each call asks Deficit.
+        Route::post('/nutrition/open', [NutritionController::class, 'open'])
+            ->middleware('throttle:10,1');
 
         // Exercises CRUD
         Route::apiResource('exercises', ExerciseController::class);

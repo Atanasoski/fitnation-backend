@@ -33,6 +33,12 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="REVENUECAT_WEBHOOK_SECRET" value="test-webhook-secret" force="true"/>
         <env name="SUBSCRIPTIONS_ENFORCED" value="true" force="true"/>
+        <!-- Nutrition off, whatever the local .env says: a test that deletes an
+             account must never reach a real Deficit. Tests about it set their own. -->
+        <env name="DEFICIT_URL" value="" force="true"/>
+        <env name="NUTRITION_LINK_SECRET" value="" force="true"/>
+        <env name="NUTRITION_OPEN_TO" value="testers" force="true"/>
+        <env name="NUTRITION_TESTERS" value="" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

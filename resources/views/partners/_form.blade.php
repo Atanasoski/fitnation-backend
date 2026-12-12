@@ -91,6 +91,15 @@
                         <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">{{ $isHouse ? 'On the House Partner this discounts everyone who joined without a gym.' : "This partner's members see it on the app's paywall." }}</p>
                         @error('paywall_discount_tier') <p class="mt-1 text-theme-xs text-error-500">{{ $message }}</p> @enderror
                     </div>
+                    <div>
+                        <span class="{{ $label }}">Nutrition</span>
+                        <input type="hidden" name="nutrition_enabled" value="0" />
+                        <label class="flex h-10 items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                            <input type="checkbox" name="nutrition_enabled" value="1" @checked(old('nutrition_enabled', $partner?->nutrition_enabled ?? false)) class="rounded border-gray-300 text-brand-500 dark:border-gray-700" /> Show Nutrition in the app
+                        </label>
+                        <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">{{ $isHouse ? 'On the House Partner this covers everyone who joined without a gym, if they have access.' : "This partner's members see it, if they have access." }}</p>
+                        @error('nutrition_enabled') <p class="mt-1 text-theme-xs text-error-500">{{ $message }}</p> @enderror
+                    </div>
                 </div>
             </section>
 

@@ -102,6 +102,7 @@ class UpdatePartnerRequest extends FormRequest
             'domain' => ['nullable', 'string', 'max:255', Rule::unique('partners')->ignore($partnerId)],
             'is_active' => ['boolean'],
             'paywall_discount_tier' => ['nullable', Rule::enum(PaywallDiscountTier::class)],
+            'nutrition_enabled' => ['boolean'],
 
             // Join Prompt configuration
             'geo_prompt_enabled' => ['boolean'],

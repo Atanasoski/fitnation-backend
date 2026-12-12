@@ -30,6 +30,7 @@ class StorePartnerRequest extends FormRequest
             'domain' => ['nullable', 'string', 'max:255', 'unique:partners,domain'],
             'is_active' => ['boolean'],
             'paywall_discount_tier' => ['nullable', Rule::enum(PaywallDiscountTier::class)],
+            'nutrition_enabled' => ['boolean'],
 
             // Identity fields
             'primary_color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],

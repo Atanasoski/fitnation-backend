@@ -13,50 +13,49 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Who may open Nutrition, as GET /user reports it in `nutrition` (issue #160):
- * testers first, and either way only a user whose Access Source is not None.
+ * Who may open Nutrition, as GET /user reports it in `nutrition` (issues #160
+ * and #163): a user whose partner is active and has Nutrition on, and whose
+ * Access Source is not None.
  */
 class NutritionAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_tester_with_access_can_open_it(): void
+    public function test_a_member_of_a_partner_with_nutrition_on_can_open_it(): void
     {
-        $user = User::factory()->entitled()->create();
-        config(['nutrition.testers' => [$user->id]]);
+        $user = User::factory()->entitled()->create(['partner_id' => Partner::factory()->withNutrition()->create()->id]);
 
         $this->nutritionOf($user)->assertJsonPath('user.nutrition', true);
     }
 
-    public function test_a_user_who_is_not_a_tester_cannot_open_it_while_it_is_open_to_testers(): void
+    public function test_a_member_of_a_partner_with_nutrition_off_cannot_open_it(): void
     {
-        $tester = User::factory()->entitled()->create();
-        $user = User::factory()->entitled()->create();
-        config(['nutrition.testers' => [$tester->id]]);
+        $user = User::factory()->entitled()->create(['partner_id' => Partner::factory()->create()->id]);
 
         $this->nutritionOf($user)->assertJsonPath('user.nutrition', false);
     }
 
-    public function test_a_tester_without_access_cannot_open_it(): void
+    /** Like the paywall discount: a deactivated partner gives its members nothing. */
+    public function test_a_member_of_a_deactivated_partner_cannot_open_it_even_with_nutrition_on(): void
     {
-        $user = User::factory()->create();
-        config(['nutrition.testers' => [$user->id]]);
+        $user = User::factory()->entitled()->create(['partner_id' => Partner::factory()->inactive()->withNutrition()->create()->id]);
 
         $this->nutritionOf($user)->assertJsonPath('user.nutrition', false);
     }
 
-    public function test_open_to_everyone_lets_in_a_user_who_is_not_a_tester(): void
+    /** Only Fit Nation's admin accounts have no partner. */
+    public function test_a_user_without_a_partner_can_open_it_while_the_house_partner_has_it_on(): void
     {
+        config(['partners.house_partner_id' => Partner::factory()->withNutrition()->create()->id]);
         $user = User::factory()->entitled()->create();
-        config(['nutrition.open_to' => 'everyone', 'nutrition.testers' => []]);
 
         $this->nutritionOf($user)->assertJsonPath('user.nutrition', true);
     }
 
-    public function test_any_other_open_to_value_counts_as_testers_only(): void
+    public function test_a_user_without_a_partner_cannot_open_it_while_the_house_partner_has_it_off(): void
     {
+        config(['partners.house_partner_id' => Partner::factory()->create()->id]);
         $user = User::factory()->entitled()->create();
-        config(['nutrition.open_to' => 'Everyone', 'nutrition.testers' => []]);
 
         $this->nutritionOf($user)->assertJsonPath('user.nutrition', false);
     }
@@ -78,7 +77,6 @@ class NutritionAccessTest extends TestCase
     public function test_every_access_source_but_none_can_open_it(AccessSource $source): void
     {
         $user = $this->userWhoseSourceIs($source);
-        config(['nutrition.open_to' => 'everyone']);
 
         $this->nutritionOf($user)
             ->assertJsonPath('user.subscription.access_source', $source->value)
@@ -87,8 +85,8 @@ class NutritionAccessTest extends TestCase
 
     public function test_a_user_with_no_access_cannot_open_it_even_while_the_paywall_is_off(): void
     {
-        $user = User::factory()->create();
-        config(['nutrition.open_to' => 'everyone', 'subscriptions.enforced' => false]);
+        $user = $this->userWhoseSourceIs(AccessSource::None);
+        config(['subscriptions.enforced' => false]);
 
         $this->nutritionOf($user)
             ->assertJsonPath('user.entitlements', ['app_access'])
@@ -99,10 +97,7 @@ class NutritionAccessTest extends TestCase
     public function test_an_access_source_left_out_of_the_list_cannot_open_it(): void
     {
         $user = $this->userWhoseSourceIs(AccessSource::Sponsored);
-        config([
-            'nutrition.open_to' => 'everyone',
-            'nutrition.access_sources' => [AccessSource::Subscribed, AccessSource::Complimentary],
-        ]);
+        config(['nutrition.access_sources' => [AccessSource::Subscribed, AccessSource::Complimentary]]);
 
         $this->nutritionOf($user)->assertJsonPath('user.nutrition', false);
     }
@@ -112,9 +107,15 @@ class NutritionAccessTest extends TestCase
         return $this->actingAs($user, 'sanctum')->getJson('/api/user')->assertOk();
     }
 
+    /**
+     * A member of a partner with Nutrition on, whose Access Source is $source.
+     */
     private function userWhoseSourceIs(AccessSource $source): User
     {
-        $user = User::factory()->create();
+        $partner = $source === AccessSource::Sponsored
+            ? Partner::factory()->sponsor()->withNutrition()->create()
+            : Partner::factory()->withNutrition()->create();
+        $user = User::factory()->create(['partner_id' => $partner->id]);
         $subscription = fn (string $state) => Subscription::factory()->{$state}()->create(['user_id' => $user->id]);
 
         match ($source) {
@@ -123,10 +124,9 @@ class NutritionAccessTest extends TestCase
             AccessSource::Cancelled => $subscription('cancelled'),
             AccessSource::BillingIssue => $subscription('billingIssue'),
             AccessSource::Paused => $subscription('paused'),
-            AccessSource::Sponsored => $user->update(['partner_id' => Partner::factory()->sponsor()->create()->id]),
             AccessSource::SignupTrial => $user->grantFreeAccess(FreeAccessKind::SignupTrial, now()->addDays(7)),
             AccessSource::Complimentary => $user->grantFreeAccess(FreeAccessKind::Complimentary, now()->addDays(7)),
-            AccessSource::None => null,
+            AccessSource::Sponsored, AccessSource::None => null,
         };
 
         return $user;

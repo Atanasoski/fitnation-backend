@@ -2615,7 +2615,7 @@ Progression behavior:
 
 Nutrition is Deficit, Fit Nation's nutrition tracker, opened inside the app from the Profile tab (issue #160). The app shows the **Nutrition** row while `GET /api/user` answers `nutrition: true`. A tap asks this server for a one-time login link, and the app opens it in its Nutrition screen, so the member never sees a login screen. Deficit makes the member's account on their first tap.
 
-**Who can open it** (`config/nutrition.php`): while `NUTRITION_OPEN_TO` is `testers`, only the user IDs in `NUTRITION_TESTERS`; with `everyone`, every user. Either way, only a user whose `access_source` is not `none`, whether or not subscriptions are enforced.
+**Who can open it** (issue #163): a user whose partner is active and has Nutrition turned on, a checkbox an admin sets on the partner form (the House Partner's covers everyone who joined without a gym, and the admin accounts, which have no partner), and whose `access_source` is not `none`, whether or not subscriptions are enforced (`config/nutrition.php`). A tick or untick shows in `nutrition` on the user's next `GET /api/user`, with no deploy.
 
 ### Open Nutrition
 ```
@@ -2637,7 +2637,7 @@ Checks that the member can open Nutrition, then asks Deficit for their login lin
 | Status | `code` | Meaning |
 |--------|--------|---------|
 | `403` | `subscription_required` | The paywall: the user has no access. |
-| `403` | `nutrition_unavailable` | The user can't open Nutrition: not a tester, or no access source. Deficit isn't asked. |
+| `403` | `nutrition_unavailable` | The user can't open Nutrition: their partner doesn't offer it, or no access source. Deficit isn't asked. |
 | `503` | `nutrition_failed` | Deficit couldn't be reached or refused, or the server has no `DEFICIT_URL` or `NUTRITION_LINK_SECRET`. Show "Nutrition isn't available right now." with Try again. |
 | `429` | — | Throttled. |
 

@@ -38,6 +38,16 @@ class PartnerFactory extends Factory
     }
 
     /**
+     * An admin turned Nutrition on: members with access see it in the app.
+     */
+    public function withNutrition(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'nutrition_enabled' => true,
+        ]);
+    }
+
+    /**
      * Gym pays Fit Nation — its members get app access without subscribing.
      */
     public function sponsor(): static

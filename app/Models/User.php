@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Entitlement;
 use App\Enums\FitnessGoal;
 use App\Enums\FreeAccessKind;
+use App\Enums\HeardFrom;
 use App\Enums\PlanType;
 use App\Enums\UnitSystem;
 use App\Notifications\VerifyEmail;
@@ -40,6 +41,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'partner_id',
         'last_login_at',
         'onboarding_completed_at',
+        'heard_from',
         'social_provider',
         'social_provider_id',
         'email_verified_at',
@@ -79,6 +81,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'last_login_at' => 'datetime',
             'onboarding_completed_at' => 'datetime',
+            'heard_from' => HeardFrom::class,
             'push_enabled' => 'boolean',
             'notification_settings' => 'array',
             'grace_period_ends_at' => 'datetime',

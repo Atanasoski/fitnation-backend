@@ -43,6 +43,9 @@ class UserResource extends JsonResource
                 ];
             }),
             'onboarding_completed_at' => $this->onboarding_completed_at,
+            // Null until answered: the app asks in onboarding only when it reads
+            // null here, and never when a server leaves the key out.
+            'heard_from' => $this->heard_from?->value,
             'push_enabled' => $this->push_enabled,
             'notification_settings' => [
                 WeeklySummary::SETTING => $this->notificationSetting(WeeklySummary::SETTING, WeeklySummary::DEFAULT),

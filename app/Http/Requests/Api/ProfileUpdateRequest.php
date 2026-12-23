@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api;
 
 use App\Enums\FitnessGoal;
 use App\Enums\Gender;
+use App\Enums\HeardFrom;
 use App\Enums\SplitFocus;
 use App\Enums\TrainingExperience;
 use App\Enums\UnitSystem;
@@ -29,6 +30,10 @@ class ProfileUpdateRequest extends FormRequest
      * Convert incoming weight/height to the canonical kg/cm storage units
      * before validation runs. The unit system this payload is expressed in is
      * whatever it declares, falling back to the user's stored preference.
+     *
+     * Onboarding saves everything in one request, so an answer to "Where did
+     * you hear about us?" that this server doesn't know yet (a newer app added
+     * an option) is kept as Other: it must never cost someone their sign-up.
      */
     protected function prepareForValidation(): void
     {
@@ -37,6 +42,11 @@ class ProfileUpdateRequest extends FormRequest
             ?? UnitSystem::Metric;
 
         $this->convertMeasuredInputs('user_profiles', ['weight', 'height'], $unitSystem);
+
+        $heardFrom = $this->input('heard_from');
+        if ($heardFrom !== null && HeardFrom::tryFrom(is_string($heardFrom) ? $heardFrom : '') === null) {
+            $this->merge(['heard_from' => HeardFrom::Other->value]);
+        }
     }
 
     /**
@@ -57,6 +67,7 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'heard_from' => ['nullable', Rule::enum(HeardFrom::class)],
             'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
             'fitness_goal' => ['nullable', Rule::enum(FitnessGoal::class)],
             'age' => ['nullable', 'integer', 'min:1', 'max:150'],

@@ -14,6 +14,7 @@ use App\Models\Role;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\WorkoutSession;
+use App\Notifications\InactivityNudge;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -121,6 +122,23 @@ class GrowthReportTest extends TestCase
         ]);
     }
 
+    public function test_it_says_which_reminders_were_followed_by_a_workout(): void
+    {
+        [$back, $tooLate, $never] = [$this->member('2026-11-01'), $this->member('2026-11-01'), $this->member('2026-11-01')];
+        foreach ([$back, $tooLate, $never] as $user) {
+            $this->remind($user, 3, '2026-12-15 18:00:00');
+        }
+        $this->workout($back, '2026-12-17 17:59:00');
+        $this->workout($tooLate, '2026-12-17 18:01:00');
+        $this->workout($never, '2026-12-15 17:00:00');
+        $this->remind($never, 7, '2026-12-13 18:00:00');
+
+        [$week, $before] = $this->report()->json('weeks');
+
+        $this->assertSame(['InactivityNudge day 3' => ['sent' => 3, 'trained' => 1]], $week['reminders']);
+        $this->assertSame(['InactivityNudge day 7' => ['sent' => 1, 'trained' => 1]], $before['reminders']);
+    }
+
     public function test_it_compares_the_two_halves_of_the_trial_test(): void
     {
         $store = fn (string $at) => $this->member($at, ['trial_group' => TrialGroup::StoreTrial, 'onboarding_completed_at' => $at]);
@@ -169,6 +187,14 @@ class GrowthReportTest extends TestCase
         $user->roles()->attach(Role::firstOrCreate(['slug' => 'admin'], ['name' => 'Admin']));
 
         return $user;
+    }
+
+    private function remind(User $user, int $step, string $at): void
+    {
+        $now = now();
+        $this->travelTo($at);
+        $user->notify(new InactivityNudge($step));
+        $this->travelTo($now);
     }
 
     /** A Completed Session at $finishedAt, or one still open when null. */

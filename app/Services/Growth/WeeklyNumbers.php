@@ -12,10 +12,12 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Models\WorkoutSession;
 use App\Services\Access\AccessSources;
+use App\Services\Admin\Insights;
 use App\Services\Admin\Revenue;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
 
 /**
@@ -27,7 +29,8 @@ use Illuminate\Support\Collection;
  *   trend. In each: new accounts at Fit Nation and at gyms, where they are
  *   (by_region) and what they answered to "Where did you hear about us?",
  *   people who finished onboarding and how many of them got a Signup Trial,
- *   people whose first Completed Session it was, and everyone who trained.
+ *   people whose first Completed Session it was, everyone who trained, and
+ *   which reminders were followed by a workout.
  * - still_training: of the people who signed up 1, 2 and 4 weeks before the
  *   newest week, how many trained in it.
  * - trial_test: the two halves of the Trial Test since it began. Someone still
@@ -42,6 +45,9 @@ final class WeeklyNumbers
     public const WEEKS = 5;
 
     public const SETTLED_DAYS = 14;
+
+    /** The same window the admin's Insights judge a nudge by. */
+    public const REMINDER_WINDOW_HOURS = Insights::NUDGE_WINDOW_HOURS;
 
     /**
      * @return array<string, mixed>
@@ -111,7 +117,45 @@ final class WeeklyNumbers
             'first_workouts' => $firstSessions->filter(fn (CarbonImmutable $at) => $at->betweenIncluded(...$span))->count(),
             'people_training' => $sessions()->distinct()->count('user_id'),
             'workouts' => $sessions()->count(),
+            'reminders' => self::reminders($span),
         ];
+    }
+
+    /**
+     * The reminders sent in these days, by kind and step of its ladder, and how
+     * many were followed by a workout within REMINDER_WINDOW_HOURS. The last
+     * two days of the newest week are still open when a Monday report is made,
+     * so next week's report has the final count.
+     *
+     * @param  array{CarbonImmutable, CarbonImmutable}  $span
+     * @return array<string, array{sent: int, trained: int}>
+     */
+    private static function reminders(array $span): array
+    {
+        $sent = DatabaseNotification::query()
+            ->where('notifiable_type', User::class)
+            ->whereIn('notifiable_id', User::query()->appUsers()->select('users.id'))
+            ->whereBetween('created_at', $span)
+            ->get(['type', 'notifiable_id', 'data', 'created_at'])
+            ->filter(fn (DatabaseNotification $row) => isset($row->data['step']));
+
+        $finished = WorkoutSession::query()->completed()
+            ->whereIn('user_id', $sent->pluck('notifiable_id')->unique())
+            ->whereBetween('completed_at', [$span[0], $span[1]->addHours(self::REMINDER_WINDOW_HOURS)])
+            ->get(['user_id', 'completed_at'])
+            ->groupBy('user_id');
+
+        $wasFollowed = fn (DatabaseNotification $row) => $finished->get($row->notifiable_id, collect())->contains(
+            fn (WorkoutSession $session) => $session->completed_at->isBetween(
+                $row->created_at, $row->created_at->copy()->addHours(self::REMINDER_WINDOW_HOURS)
+            )
+        );
+
+        return $sent
+            ->groupBy(fn (DatabaseNotification $row) => class_basename($row->type)." day {$row->data['step']}")
+            ->sortKeys()
+            ->map(fn (Collection $rows) => ['sent' => $rows->count(), 'trained' => $rows->filter($wasFollowed)->count()])
+            ->all();
     }
 
     /**

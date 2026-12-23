@@ -10,7 +10,8 @@
 | pattern + optional-angles alternatives) carrying a Tier, a set count,
 | and a rep range. A day's composition is read off its Blueprint, never
 | emergent from selection rules. These tables are the ones signed off in
-| issue #107 — tuning a slot is a config PR that also updates
+| issue #107, with the sixth Slot in every Standard day (ADR-0015) —
+| tuning a slot is a config PR that also updates
 | tests/Unit/Services/WorkoutBlueprintConfigTest.php.
 |
 | Blueprint fields:
@@ -23,7 +24,8 @@
 | - label:   the role members read when the day could not fill it ("No
 |            suitable exercise was available for side delts…"); plain
 |            words, lower case, no "or" (labels are joined with it)
-| - tier:    1 = Express+, 2 = Standard+, 3 = Extended only
+| - tier:    1 = Express+, 2 = Standard+, 3 = Extended only (no Slot is
+|            tier 3 since ADR-0015)
 | - sets:    standard set count (Extended adds +1 to the first two
 |            tier-1 slots at assembly time)
 | - reps:    [min, max] rep range before goal shifting
@@ -62,7 +64,7 @@ return [
                 ['key' => 'triceps', 'label' => 'triceps', 'tier' => 1, 'sets' => 3, 'reps' => [10, 15], 'regions' => ['ARMS'], 'roles' => [
                     ['pattern' => 'ELBOW_EXTENSION'],
                 ]],
-                ['key' => 'chest_iso', 'label' => 'chest fly', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PUSH'], 'roles' => [
+                ['key' => 'chest_iso', 'label' => 'chest fly', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PUSH'], 'roles' => [
                     ['pattern' => 'FLY'],
                 ]],
             ],
@@ -88,7 +90,7 @@ return [
                 ['key' => 'biceps', 'label' => 'biceps', 'tier' => 1, 'sets' => 3, 'reps' => [10, 15], 'regions' => ['ARMS'], 'roles' => [
                     ['pattern' => 'ELBOW_FLEXION'],
                 ]],
-                ['key' => 'lats_iso', 'label' => 'straight-arm pulldown', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
+                ['key' => 'lats_iso', 'label' => 'straight-arm pulldown', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
                     ['pattern' => 'PULLOVER_STRAIGHT_ARM'],
                 ]],
             ],
@@ -117,7 +119,7 @@ return [
                 ['key' => 'side_delts', 'label' => 'side delts', 'tier' => 2, 'sets' => 3, 'reps' => [10, 15], 'regions' => ['UPPER_PUSH'], 'roles' => [
                     ['pattern' => 'SHOULDER_RAISE'],
                 ]],
-                ['key' => 'arms', 'label' => 'arms', 'tier' => 3, 'sets' => 3, 'reps' => [10, 15], 'regions' => ['ARMS'], 'roles' => [
+                ['key' => 'arms', 'label' => 'arms', 'tier' => 2, 'sets' => 3, 'reps' => [10, 15], 'regions' => ['ARMS'], 'roles' => [
                     ['pattern' => 'ELBOW_EXTENSION'],
                     ['pattern' => 'ELBOW_FLEXION'],
                 ]],
@@ -145,7 +147,7 @@ return [
                 ['key' => 'calves', 'label' => 'calves', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['LOWER'], 'roles' => [
                     ['pattern' => 'CALF_RAISE'],
                 ]],
-                ['key' => 'abs', 'label' => 'abs', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['CORE'], 'roles' => [
+                ['key' => 'abs', 'label' => 'abs', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['CORE'], 'roles' => [
                     ['pattern' => 'TRUNK_FLEXION'],
                     ['pattern' => 'ROTATION'],
                 ]],
@@ -177,7 +179,7 @@ return [
                     ['pattern' => 'ELBOW_FLEXION'],
                     ['pattern' => 'ELBOW_EXTENSION'],
                 ]],
-                ['key' => 'core', 'label' => 'core', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['CORE'], 'roles' => [
+                ['key' => 'core', 'label' => 'core', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['CORE'], 'roles' => [
                     ['pattern' => 'TRUNK_FLEXION'],
                     ['pattern' => 'ROTATION'],
                 ]],
@@ -205,7 +207,7 @@ return [
                     ['pattern' => 'ELBOW_FLEXION'],
                     ['pattern' => 'ELBOW_EXTENSION'],
                 ]],
-                ['key' => 'rear_delts', 'label' => 'rear delts', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
+                ['key' => 'rear_delts', 'label' => 'rear delts', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
                     ['pattern' => 'REAR_DELT_FLY'],
                     ['pattern' => 'FACE_PULL'],
                 ]],
@@ -245,7 +247,7 @@ return [
                 ['key' => 'secondary_press', 'label' => 'second press', 'tier' => 2, 'sets' => 3, 'reps' => [8, 12], 'regions' => ['UPPER_PUSH'], 'roles' => [
                     ['pattern' => 'PRESS', 'angles' => ['INCLINE', 'VERTICAL']],
                 ]],
-                ['key' => 'chest_iso', 'label' => 'chest fly', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PUSH'], 'roles' => [
+                ['key' => 'chest_iso', 'label' => 'chest fly', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PUSH'], 'roles' => [
                     ['pattern' => 'FLY'],
                 ]],
             ],
@@ -259,7 +261,7 @@ return [
                 ['key' => 'row', 'label' => 'row', 'tier' => 2, 'sets' => 3, 'reps' => [8, 12], 'regions' => ['UPPER_PULL'], 'roles' => [
                     ['pattern' => 'ROW', 'angles' => ['HORIZONTAL']],
                 ]],
-                ['key' => 'rear_delts', 'label' => 'rear delts', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
+                ['key' => 'rear_delts', 'label' => 'rear delts', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
                     ['pattern' => 'REAR_DELT_FLY'],
                     ['pattern' => 'FACE_PULL'],
                 ]],
@@ -315,12 +317,12 @@ return [
     |--------------------------------------------------------------------------
     |
     | Total-set ceiling per session tier for fragment-composed days
-    | (~9–10 / ~15–16 / ~20–22 in #107).
+    | (~9–10 / ~18 / ~20–22: Standard was ~15–16 until ADR-0015).
     */
 
     'fragment_set_budgets' => [
         'express' => 10,
-        'standard' => 16,
+        'standard' => 18,
         'extended' => 22,
     ],
 

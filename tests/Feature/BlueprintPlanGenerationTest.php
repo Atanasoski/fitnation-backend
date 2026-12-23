@@ -50,12 +50,14 @@ class BlueprintPlanGenerationTest extends TestCase
         $this->catalogExercise('PRESS', 'UPPER_PUSH', 'BARBELL', 'INCLINE');
         $this->catalogExercise('PRESS', 'UPPER_PUSH', 'BARBELL', 'VERTICAL');
         $this->catalogExercise('SHOULDER_RAISE', 'UPPER_PUSH', 'DUMBBELL');
+        $this->catalogExercise('FLY', 'UPPER_PUSH', 'CABLE', 'HORIZONTAL');
         $this->catalogExercise('ELBOW_EXTENSION', 'ARMS', 'CABLE');
         $this->catalogExercise('SQUAT', 'LOWER', 'BARBELL');
         $this->catalogExercise('HINGE', 'LOWER', 'BARBELL');
         $this->catalogExercise('KNEE_EXTENSION', 'LOWER', 'MACHINE');
         $this->catalogExercise('KNEE_FLEXION', 'LOWER', 'MACHINE');
         $this->catalogExercise('CALF_RAISE', 'LOWER', 'MACHINE');
+        $this->catalogExercise('TRUNK_FLEXION', 'CORE', 'BODYWEIGHT');
     }
 
     public function test_a_plan_returns_one_generated_day_per_region_set_in_order(): void
@@ -73,11 +75,11 @@ class BlueprintPlanGenerationTest extends TestCase
         $this->assertSame(['PUSH', 'LOWER', 'PUSH'], array_map(fn (GeneratedDay $day) => $day->blueprint->code, $days));
 
         $this->assertSame(
-            ['main_press', 'incline_press', 'overhead_press', 'side_delts', 'triceps'],
+            ['main_press', 'incline_press', 'overhead_press', 'side_delts', 'triceps', 'chest_iso'],
             array_column($days[0]->rows, 'slot_key'),
         );
         $this->assertSame(
-            ['quad_compound', 'hinge', 'quad_iso', 'ham_iso', 'calves'],
+            ['quad_compound', 'hinge', 'quad_iso', 'ham_iso', 'calves', 'abs'],
             array_column($days[1]->rows, 'slot_key'),
         );
 
@@ -130,8 +132,8 @@ class BlueprintPlanGenerationTest extends TestCase
 
     public function test_each_day_reports_the_slots_it_skipped(): void
     {
-        // No SHOULDER_RAISE, no UPPER_PUSH isolation, no bodyweight stand-in:
-        // the push day's side_delts skips; the lower day fills completely.
+        // No SHOULDER_RAISE, no FLY, no bodyweight stand-in: the push day's
+        // side_delts and chest_iso skip; the lower day fills completely.
         $this->catalogExercise('PRESS', 'UPPER_PUSH', 'BARBELL', 'FLAT');
         $this->catalogExercise('PRESS', 'UPPER_PUSH', 'BARBELL', 'INCLINE');
         $this->catalogExercise('PRESS', 'UPPER_PUSH', 'BARBELL', 'VERTICAL');
@@ -141,13 +143,14 @@ class BlueprintPlanGenerationTest extends TestCase
         $this->catalogExercise('KNEE_EXTENSION', 'LOWER', 'MACHINE');
         $this->catalogExercise('KNEE_FLEXION', 'LOWER', 'MACHINE');
         $this->catalogExercise('CALF_RAISE', 'LOWER', 'MACHINE');
+        $this->catalogExercise('TRUNK_FLEXION', 'CORE', 'BODYWEIGHT');
 
         [$push, $lower] = $this->generator->generatePlan($this->user, ['duration_minutes' => 45], [
             ['UPPER_PUSH'],
             ['LOWER'],
         ]);
 
-        $this->assertSame(['side_delts'], array_map(fn (Slot $slot) => $slot->key, $push->skippedSlots));
+        $this->assertSame(['side_delts', 'chest_iso'], array_map(fn (Slot $slot) => $slot->key, $push->skippedSlots));
         $this->assertSame(
             ['main_press', 'incline_press', 'overhead_press', 'triceps'],
             array_column($push->rows, 'slot_key'),

@@ -10,7 +10,7 @@ The deterministic generator built a day's shape emergently: a three-pass greedy 
   |---|---|
   | `[UPPER_PUSH]`, `[UPPER_PUSH, ARMS]` | PUSH |
   | `[UPPER_PULL]`, `[UPPER_PULL, ARMS]` | PULL |
-  | `[UPPER_PUSH, UPPER_PULL]`, `[UPPER_PUSH, UPPER_PULL, ARMS]` | UPPER (its arms slot is tier 3, so arm work arrives only at Extended) |
+  | `[UPPER_PUSH, UPPER_PULL]`, `[UPPER_PUSH, UPPER_PULL, ARMS]` | UPPER (its arms slot is tier 3, so arm work arrives only at Extended; tier 2 since ADR-0015) |
   | `[LOWER]`, `[LOWER, CORE]` | LOWER |
   | `[]`, `[FULL_BODY]`, all regions, any push/pull/lower 3-region combo | FULL_BODY (focus = first region; empty or the literal FULL_BODY region ⇒ Push focus, reorder only — one blueprint, no variants) |
   | `[ARMS]` | ARMS |
@@ -26,7 +26,7 @@ The deterministic generator built a day's shape emergently: a three-pass greedy 
 
 ## Consequences
 
-- **60-minute sessions drop from ~20 to ~15 sets.** Deliberate: Standard tier is the quality-volume target; do not "fix" this back by remapping 60 to Extended.
+- **60-minute sessions drop from ~20 to ~15 sets.** Deliberate: Standard tier is the quality-volume target; do not "fix" this back by remapping 60 to Extended. (Superseded by ADR-0015: six exercises, 18 sets. 60 minutes is still Standard.)
 - Day shapes are uniform per blueprint by design; variety lives in pool shuffle, per split row (duplicate day types in one split fill independently), frozen within a Mesocycle as before.
 - Two curls or two extensions on an Arms day is now by design (heavy + finisher slots); the `ELBOW_*` per-pattern cap overrides die with the caps. Issue #101's region-ownership concern stops affecting generation — slots filter by pattern.
 - A 30-minute UPPER day is slightly push-biased (its three tier-1 slots are two presses + one pull) — accepted; balanced splits alternate focus.

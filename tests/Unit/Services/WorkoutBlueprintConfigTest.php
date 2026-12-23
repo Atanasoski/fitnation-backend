@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 /**
  * Pins config/workout_blueprints.php to the slot tables signed off in
- * issue #107 / ADR-0010. A change here is a programming decision and must
+ * issue #107 / ADR-0010 and ADR-0015. A change here is a programming decision and must
  * arrive as a reviewed config PR that updates both sides.
  */
 class WorkoutBlueprintConfigTest extends TestCase
@@ -36,7 +36,7 @@ class WorkoutBlueprintConfigTest extends TestCase
                 ['key' => 'triceps', 'tier' => 1, 'sets' => 3, 'reps' => [10, 15], 'regions' => ['ARMS'], 'roles' => [
                     ['pattern' => 'ELBOW_EXTENSION'],
                 ]],
-                ['key' => 'chest_iso', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PUSH'], 'roles' => [
+                ['key' => 'chest_iso', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PUSH'], 'roles' => [
                     ['pattern' => 'FLY'],
                 ]],
             ]],
@@ -58,7 +58,7 @@ class WorkoutBlueprintConfigTest extends TestCase
                 ['key' => 'biceps', 'tier' => 1, 'sets' => 3, 'reps' => [10, 15], 'regions' => ['ARMS'], 'roles' => [
                     ['pattern' => 'ELBOW_FLEXION'],
                 ]],
-                ['key' => 'lats_iso', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
+                ['key' => 'lats_iso', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
                     ['pattern' => 'PULLOVER_STRAIGHT_ARM'],
                 ]],
             ]],
@@ -81,7 +81,7 @@ class WorkoutBlueprintConfigTest extends TestCase
                 ['key' => 'side_delts', 'tier' => 2, 'sets' => 3, 'reps' => [10, 15], 'regions' => ['UPPER_PUSH'], 'roles' => [
                     ['pattern' => 'SHOULDER_RAISE'],
                 ]],
-                ['key' => 'arms', 'tier' => 3, 'sets' => 3, 'reps' => [10, 15], 'regions' => ['ARMS'], 'roles' => [
+                ['key' => 'arms', 'tier' => 2, 'sets' => 3, 'reps' => [10, 15], 'regions' => ['ARMS'], 'roles' => [
                     ['pattern' => 'ELBOW_EXTENSION'],
                     ['pattern' => 'ELBOW_FLEXION'],
                 ]],
@@ -105,7 +105,7 @@ class WorkoutBlueprintConfigTest extends TestCase
                 ['key' => 'calves', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['LOWER'], 'roles' => [
                     ['pattern' => 'CALF_RAISE'],
                 ]],
-                ['key' => 'abs', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['CORE'], 'roles' => [
+                ['key' => 'abs', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['CORE'], 'roles' => [
                     ['pattern' => 'TRUNK_FLEXION'],
                     ['pattern' => 'ROTATION'],
                 ]],
@@ -133,7 +133,7 @@ class WorkoutBlueprintConfigTest extends TestCase
                     ['pattern' => 'ELBOW_FLEXION'],
                     ['pattern' => 'ELBOW_EXTENSION'],
                 ]],
-                ['key' => 'core', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['CORE'], 'roles' => [
+                ['key' => 'core', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['CORE'], 'roles' => [
                     ['pattern' => 'TRUNK_FLEXION'],
                     ['pattern' => 'ROTATION'],
                 ]],
@@ -155,7 +155,7 @@ class WorkoutBlueprintConfigTest extends TestCase
                     ['pattern' => 'ELBOW_FLEXION'],
                     ['pattern' => 'ELBOW_EXTENSION'],
                 ]],
-                ['key' => 'rear_delts', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
+                ['key' => 'rear_delts', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
                     ['pattern' => 'REAR_DELT_FLY'],
                     ['pattern' => 'FACE_PULL'],
                 ]],
@@ -195,7 +195,7 @@ class WorkoutBlueprintConfigTest extends TestCase
                 ['key' => 'secondary_press', 'tier' => 2, 'sets' => 3, 'reps' => [8, 12], 'regions' => ['UPPER_PUSH'], 'roles' => [
                     ['pattern' => 'PRESS', 'angles' => ['INCLINE', 'VERTICAL']],
                 ]],
-                ['key' => 'chest_iso', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PUSH'], 'roles' => [
+                ['key' => 'chest_iso', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PUSH'], 'roles' => [
                     ['pattern' => 'FLY'],
                 ]],
             ],
@@ -206,7 +206,7 @@ class WorkoutBlueprintConfigTest extends TestCase
                 ['key' => 'row', 'tier' => 2, 'sets' => 3, 'reps' => [8, 12], 'regions' => ['UPPER_PULL'], 'roles' => [
                     ['pattern' => 'ROW', 'angles' => ['HORIZONTAL']],
                 ]],
-                ['key' => 'rear_delts', 'tier' => 3, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
+                ['key' => 'rear_delts', 'tier' => 2, 'sets' => 3, 'reps' => [12, 15], 'regions' => ['UPPER_PULL'], 'roles' => [
                     ['pattern' => 'REAR_DELT_FLY'],
                     ['pattern' => 'FACE_PULL'],
                 ]],
@@ -328,7 +328,7 @@ class WorkoutBlueprintConfigTest extends TestCase
     public function test_fragment_set_budgets_match_spec(): void
     {
         $this->assertSame(
-            ['express' => 10, 'standard' => 16, 'extended' => 22],
+            ['express' => 10, 'standard' => 18, 'extended' => 22],
             config('workout_blueprints.fragment_set_budgets')
         );
     }

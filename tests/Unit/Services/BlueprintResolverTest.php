@@ -166,17 +166,17 @@ class BlueprintResolverTest extends TestCase
 
     public function test_the_region_holding_the_most_sets_loses_its_last_slot_first(): void
     {
-        // Standard: ARMS 9 sets, CORE 6, UPPER_PUSH 6 = 21 > 16. ARMS holds
-        // the most and loses side_delts; then all three tie at 6 and the
-        // later-requested UPPER_PUSH loses secondary_press — not the
-        // trailing slots of the request.
+        // Standard: ARMS 9 sets, CORE 6, UPPER_PUSH 9 = 24 > 18. ARMS and
+        // UPPER_PUSH tie at 9 and the later-requested UPPER_PUSH loses
+        // chest_iso; then ARMS holds the most and loses side_delts — not
+        // the trailing slots of the request.
         $blueprint = (new BlueprintResolver)->resolve(['ARMS', 'CORE', 'UPPER_PUSH'], SessionTier::Standard);
 
         $this->assertSame(
-            ['biceps', 'triceps', 'trunk_flexion', 'rotation', 'main_press'],
+            ['biceps', 'triceps', 'trunk_flexion', 'rotation', 'main_press', 'secondary_press'],
             array_column($blueprint->slots(), 'key'),
         );
-        $this->assertSame(15, array_sum(array_column($blueprint->slots(), 'sets')));
+        $this->assertSame(18, array_sum(array_column($blueprint->slots(), 'sets')));
     }
 
     public function test_a_four_region_express_day_keeps_every_region_until_each_is_down_to_one_slot(): void

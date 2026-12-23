@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Mail clients POST here for one-click unsubscribe, with no session and
         // no token; the signed URL is what authenticates the request.
         $middleware->validateCsrfTokens(except: [
-            'email/weekly-summary/unsubscribe/*',
+            'email/*/unsubscribe/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

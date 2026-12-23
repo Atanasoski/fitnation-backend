@@ -26,7 +26,8 @@ class PartnerController extends Controller
     /**
      * The Partners whose Gym Location covers the caller's position, nearest
      * first, for the Join Prompt (issue #88). Only active Partners with the
-     * Join Prompt enabled match. Ineligible callers — anyone not on the House
+     * Join Prompt enabled match, and none while it is switched off for
+     * everyone (config/partners.php). Ineligible callers — anyone not on the House
      * Partner, with an active subscription, or on staff — get an empty list,
      * decided here and never trusted to the client.
      *
@@ -42,7 +43,8 @@ class PartnerController extends Controller
 
         $user = $request->user();
 
-        $eligible = $user->partner?->isHouse()
+        $eligible = config('partners.join_prompt_enabled')
+            && $user->partner?->isHouse()
             // The raw paid-through check, deliberately not entitlements():
             // the dark-deploy flag (subscriptions.enforced) grants everyone
             // every entitlement and must not silence the Join Prompt.

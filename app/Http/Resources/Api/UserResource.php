@@ -35,7 +35,14 @@ class UserResource extends JsonResource
                     'id' => $this->partner->id,
                     'name' => $this->partner->name,
                     'slug' => $this->partner->slug,
-                    'is_house' => $this->partner->isHouse(),
+                    // An app offers the Join Prompt, and asks for the location,
+                    // only when it reads true here. While that is switched off
+                    // a House customer's key is left out. Never send false for
+                    // them: that says they train at a gym.
+                    'is_house' => $this->when(
+                        ! $this->partner->isHouse() || config('partners.join_prompt_enabled'),
+                        fn () => $this->partner->isHouse(),
+                    ),
                     'visual_identity' => $this->partner->identity
                         ? new PartnerVisualIdentityResource($this->partner->identity)
                         : null,

@@ -32,6 +32,24 @@ class NearbyPartnersTest extends TestCase
 
     private const LNG = 21.4254;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['partners.join_prompt_enabled' => true]);
+    }
+
+    public function test_nobody_is_offered_a_gym_while_the_join_prompt_is_switched_off(): void
+    {
+        config(['partners.join_prompt_enabled' => false]);
+        GymLocation::factory()->for($this->joinablePartner())->create(['latitude' => self::LAT, 'longitude' => self::LNG]);
+
+        $this->actingAs($this->eligibleCustomer(), 'sanctum')
+            ->getJson($this->url(self::LAT, self::LNG))
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+    }
+
     public function test_an_eligible_customer_inside_the_radius_gets_the_partner_with_branding_and_benefits(): void
     {
         $partner = $this->joinablePartner(['name' => 'Iron Temple', 'benefits' => ['Free towel service', 'Sauna access']]);

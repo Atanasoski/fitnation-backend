@@ -37,6 +37,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Trial Test
+    |--------------------------------------------------------------------------
+    |
+    | Of every 100 new customers without a gym, how many start with the
+    | store's own free trial instead of our sign-up trial: right after
+    | onboarding they meet the paywall, which sells the plans in RevenueCat's
+    | `store-trial` offering (App\Enums\TrialGroup). 50 runs the test, 0 is
+    | off, and 100 gives it to everyone once it has won.
+    |
+    | Before it goes above 0, two things must be true. The offering exists and
+    | its products are approved in both stores: without it these customers
+    | would get no free days at all. And the app version that explains the
+    | trial (1.0.16) is out for everyone. Back at 0, customers already in the
+    | store half are treated like everyone else.
+    |
+    */
+
+    'store_trial_percent' => (int) env('SUBSCRIPTIONS_STORE_TRIAL_PERCENT', 0),
+
+    /*
+    |--------------------------------------------------------------------------
     | Sandbox purchases in production
     |--------------------------------------------------------------------------
     |

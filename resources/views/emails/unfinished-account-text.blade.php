@@ -1,4 +1,4 @@
-Hello, {!! $user->name !!}!
+{!! $user->greeting() !!}
 
 {!! $lead !!}
 {!! $follow !!}

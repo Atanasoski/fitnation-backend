@@ -7,7 +7,7 @@
 @section('header', $partnerName)
 
 @section('content')
-    <p class="greeting">Hello, {{ $user->name }}!</p>
+    <p class="greeting">{{ $user->greeting() }}</p>
 
     <div class="message">
         <p style="margin: 0 0 12px 0;"><strong style="color: #111827; font-size: 20px;">{{ ucfirst($workouts) }}</strong> &mdash; {{ $workoutsDelta }}</p>

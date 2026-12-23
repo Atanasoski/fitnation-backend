@@ -131,6 +131,18 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * How an email greets this user: "Hello, Alex!", or "Hello!" for someone
+     * who never gave a name. Signing up by email leaves the name empty, and a
+     * social sign-in without one is saved as "Member".
+     */
+    public function greeting(): string
+    {
+        $name = trim((string) $this->name);
+
+        return in_array($name, ['', 'Member'], true) ? 'Hello!' : "Hello, {$name}!";
+    }
+
+    /**
      * Get the plans for the user.
      */
     public function plans(): \Illuminate\Database\Eloquent\Relations\HasMany

@@ -60,7 +60,7 @@ class SwapExerciseTest extends TestCase
         ]);
     }
 
-    public function test_swap_template_exercise_preserves_all_other_pivot_fields(): void
+    public function test_swap_template_exercise_preserves_every_other_pivot_field_but_the_weight(): void
     {
         $user = User::factory()->entitled()->create();
         $plan = Plan::factory()->create(['user_id' => $user->id]);
@@ -91,7 +91,7 @@ class SwapExerciseTest extends TestCase
         $this->assertEquals(5, $pivot->target_sets);
         $this->assertEquals(3, $pivot->min_target_reps);
         $this->assertEquals(5, $pivot->max_target_reps);
-        $this->assertEquals('100.00', $pivot->target_weight);
+        $this->assertEquals(0, $pivot->target_weight, 'typed for the exercise that left');
         $this->assertEquals(180, $pivot->rest_seconds);
     }
 
@@ -256,7 +256,7 @@ class SwapExerciseTest extends TestCase
         ]);
     }
 
-    public function test_swap_session_exercise_preserves_all_other_fields(): void
+    public function test_swap_session_exercise_preserves_every_other_field_but_the_weight(): void
     {
         $user = User::factory()->entitled()->create();
 
@@ -290,7 +290,7 @@ class SwapExerciseTest extends TestCase
         $this->assertEquals(4, $sessionExercise->target_sets);
         $this->assertEquals(6, $sessionExercise->min_target_reps);
         $this->assertEquals(10, $sessionExercise->max_target_reps);
-        $this->assertEquals('80.00', $sessionExercise->target_weight);
+        $this->assertEquals(0, $sessionExercise->target_weight, 'typed for the exercise that left');
         $this->assertEquals(120, $sessionExercise->rest_seconds);
     }
 

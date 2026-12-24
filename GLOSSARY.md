@@ -85,7 +85,7 @@ A generated Program the user moved on from — by regenerating or switching to a
 _Avoid_: old program, stale plan
 
 **Working Weight**:
-The weight progression currently prescribes for an exercise: recomputed on every read from the user's latest completed working (non-deload) session of that exercise, never stored as a target. It rises one equipment step once every set of that session topped its Logged Range. A stored `target_weight` on a template or session row is only the starting estimate for a user with no history.
+The weight progression currently prescribes for an exercise: recomputed on every read from the user's latest completed working (non-deload) session of that exercise, never stored as a target. It rises one equipment step once every set of that session topped its Logged Range. Until there is such a session, a user starts on the weight they or their coach typed into the plan, or on progression's own estimate when nobody typed one. The `target_weight` stored in a generated plan is that estimate, never a typed weight.
 _Avoid_: current weight, last weight
 
 **Logged Range**:

@@ -374,7 +374,8 @@ class WorkoutSessionController extends Controller
     }
 
     /**
-     * Swap the exercise on a session exercise row without touching any other column.
+     * Swap the exercise on a session exercise row. Its other targets stay; the
+     * weight, typed for the exercise that leaves, does not (SwapsExercise).
      */
     public function swapExercise(SwapWorkoutSessionExerciseRequest $request, WorkoutSession $session, WorkoutSessionExercise $sessionExercise): JsonResponse
     {
@@ -392,7 +393,7 @@ class WorkoutSessionController extends Controller
         DB::transaction(function () use ($session, $sessionExercise, $request) {
             $this->deleteSetLogsFor($session, $sessionExercise);
 
-            $sessionExercise->update(['exercise_id' => $request->validated('exercise_id')]);
+            $sessionExercise->swapTo((int) $request->validated('exercise_id'));
         });
 
         return response()->json([

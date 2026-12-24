@@ -12,13 +12,13 @@ namespace App\Enums;
  */
 enum ProgressionStatus: string
 {
-    /** No completed working session of the exercise yet. */
+    /** No completed working session of the exercise yet, and no weight typed into the plan to start on. */
     case NoHistory = 'no_history';
 
     /** Some set fell under the minimum of its Logged Range. */
     case BelowMin = 'below_min';
 
-    /** Neither topped nor below the minimum: the Working Weight holds. */
+    /** Neither topped nor below the minimum: the Working Weight holds. Also a typed starting weight, until there is a session to judge. */
     case Working = 'working';
 
     /** Topped: every set reached the top of its Logged Range, so the Working Weight rises one step. */

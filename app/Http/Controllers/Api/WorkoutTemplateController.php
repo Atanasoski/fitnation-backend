@@ -194,7 +194,8 @@ class WorkoutTemplateController extends Controller
     }
 
     /**
-     * Swap the exercise on a pivot row without touching any other column.
+     * Swap the exercise on a pivot row. Its other targets stay; the weight,
+     * typed for the exercise that leaves, does not (SwapsExercise).
      */
     public function swapExercise(SwapWorkoutTemplateExerciseRequest $request, WorkoutTemplate $workoutTemplate, WorkoutTemplateExercise $pivot): JsonResponse
     {
@@ -205,7 +206,7 @@ class WorkoutTemplateController extends Controller
             ], 404);
         }
 
-        $pivot->update(['exercise_id' => $request->validated('exercise_id')]);
+        $pivot->swapTo((int) $request->validated('exercise_id'));
 
         $workoutTemplate->load(['exercises.category', 'exercises.muscleGroups', 'exercises.partners']);
 

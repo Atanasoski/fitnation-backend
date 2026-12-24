@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\SwapsExercise;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class WorkoutSessionExercise extends Model
 {
+    use SwapsExercise;
+
     /**
      * The exercise relations a session-exercise row needs loaded to be
      * serialized without falling onto the lazy-load path.

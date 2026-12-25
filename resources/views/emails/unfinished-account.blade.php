@@ -7,7 +7,7 @@
 @section('header', $partnerName)
 
 @section('content')
-    <p class="greeting">Hello, {{ $user->name }}!</p>
+    <p class="greeting">{{ $user->greeting() }}</p>
 
     <div class="message">
         <p>{{ $lead }}</p>

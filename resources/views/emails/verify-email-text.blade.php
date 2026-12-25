@@ -2,7 +2,7 @@
     $partnerName = $user->partner?->name ?? config('app.name');
 @endphp
 
-Hello, {{ $user->name }}!
+{!! $user->greeting() !!}
 
 Welcome to {{ $partnerName }}.
 

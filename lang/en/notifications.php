@@ -70,6 +70,42 @@ return [
         ],
     ],
 
+    // First Workout Nudge copy, one entry per rung of the ladder (days since
+    // onboarding). Keys must match config('notifications.first_workout.ladder').
+    // `trial_ends` takes the place of a step on the day before a Signup Trial
+    // ends. :workout is the name of their first workout, :exercise the first
+    // exercise in it. Never a price or a word about subscribing (FirstWorkoutMail).
+    'first_workout' => [
+        1 => [
+            'subject' => 'Your first workout is ready',
+            'lead' => "Your first workout is :workout. Start it in the app and you're taken through it set by set.",
+            'follow' => 'Not sure about a weight? Start light. Your next workout is set from what you lift in this one.',
+        ],
+        4 => [
+            'subject' => 'Short on time? One exercise is enough',
+            'lead' => 'Do only :exercise, then finish there. It still counts as your first workout.',
+            'follow' => "Don't have what an exercise needs? Swap it in the app for another one that trains the same muscles.",
+        ],
+        6 => [
+            'subject' => 'Your first workout is still here',
+            'lead' => ":workout is ready whenever you are, and there's no wrong day to start.",
+            'follow' => "This is the last time we'll remind you about it.",
+        ],
+        'trial_ends' => [
+            'subject' => 'Your free trial ends tomorrow',
+            'lead' => "Your free trial ends tomorrow, so there's still time to try a workout. :workout is ready whenever you are.",
+            'follow' => "This is the last time we'll remind you about it.",
+        ],
+        'button' => 'Open the app',
+        'unsubscribe' => 'Stop these reminders',
+    ],
+
+    // What the page behind an unsubscribe link says, per Notification Setting.
+    'unsubscribed' => [
+        'weekly_summary_email' => "You won't get the weekly summary email any more. Your training is still in the app.",
+        'first_workout_email' => "You won't get these reminders any more. Your workout is still in the app.",
+    ],
+
     // Weekly Summary copy. `workouts` is a count phrase used in the subject and
     // the first block; `delta` values arrive already signed ("+2", "-1", "±0").
     // The trend line is chosen by the Mailable: `zero` is a week with nothing

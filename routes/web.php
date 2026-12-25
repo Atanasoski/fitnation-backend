@@ -13,14 +13,16 @@ use App\Http\Controllers\Admin\UserActionController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\UserSessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmailUnsubscribeController;
 use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserPlanController;
-use App\Http\Controllers\WeeklySummaryUnsubscribeController;
 use App\Http\Controllers\WorkoutPreviewController;
 use App\Http\Controllers\WorkoutSplitController;
 use App\Models\Plan;
+use App\Notifications\FirstWorkoutNudge;
+use App\Notifications\WeeklySummary;
 use App\Services\Admin\Admins;
 use Illuminate\Support\Facades\Route;
 
@@ -31,11 +33,17 @@ Route::get('/', function () {
 // Smart store redirect — QR codes and shared links point here; sends each device to its store
 Route::get('/get', [LandingPageController::class, 'storeRedirect'])->name('app.get');
 
-// One-click unsubscribe from the Weekly Summary email: signed, no login. GET is
-// the link in the footer; POST is what mail clients send for List-Unsubscribe-Post.
-Route::match(['get', 'post'], '/email/weekly-summary/unsubscribe/{user}', WeeklySummaryUnsubscribeController::class)
+// One-click unsubscribe from one kind of email: signed, no login. GET is the
+// link in the footer; POST is what mail clients send for List-Unsubscribe-Post.
+// The links never expire, so these addresses must not change.
+Route::match(['get', 'post'], '/email/weekly-summary/unsubscribe/{user}', EmailUnsubscribeController::class)
+    ->defaults('setting', WeeklySummary::SETTING)
     ->middleware('signed')
     ->name('email.weekly-summary.unsubscribe');
+Route::match(['get', 'post'], '/email/first-workout/unsubscribe/{user}', EmailUnsubscribeController::class)
+    ->defaults('setting', FirstWorkoutNudge::SETTING)
+    ->middleware('signed')
+    ->name('email.first-workout.unsubscribe');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 

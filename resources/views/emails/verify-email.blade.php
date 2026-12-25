@@ -7,7 +7,7 @@
 @section('header', 'Welcome to '.$partnerName)
 
 @section('content')
-    <p class="greeting">Hello, {{ $user->name }}!</p>
+    <p class="greeting">{{ $user->greeting() }}</p>
 
     <div class="message">
         <p>You recently created an account at <strong>{{ $partnerName }}</strong>.</p>

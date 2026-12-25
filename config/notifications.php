@@ -90,6 +90,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | First Workout Nudge
+    |--------------------------------------------------------------------------
+    |
+    | Days after finishing onboarding at which someone who has not trained yet
+    | is emailed, and the local hour to send at. Days 3 and 7 are left out: the
+    | Inactivity Nudge reaches their phone on those. The privacy policy lists
+    | every email we send, so switch this on only once the policy that lists
+    | these is live. Consumed by App\Services\Notifications\FirstWorkouts.
+    |
+    */
+
+    'first_workout' => [
+        'enabled' => (bool) env('FIRST_WORKOUT_EMAILS', false),
+        'ladder' => [1, 4, 6],
+        'local_hour' => 10,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Weekly Summary
     |--------------------------------------------------------------------------
     |

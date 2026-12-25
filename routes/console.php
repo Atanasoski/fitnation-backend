@@ -39,6 +39,13 @@ Schedule::command('notifications:unfinished-accounts')
     ->withoutOverlapping()
     ->onOneServer();
 
+// First Workout Nudges: 10:00 local, on the same clock, deduped the same way.
+// Sends nothing until FIRST_WORKOUT_EMAILS is on (config/notifications.php).
+Schedule::command('notifications:first-workouts')
+    ->hourlyAt([0, 30])
+    ->withoutOverlapping()
+    ->onOneServer();
+
 // Weekly Summaries: Monday 08:00 local, on the same clock and deduped the same
 // way. Six days a week the first read finds no timezone at Monday 08:00 and the
 // command returns at once.

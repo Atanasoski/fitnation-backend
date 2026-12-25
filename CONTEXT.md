@@ -266,8 +266,10 @@ _Avoid_: opt-out, mute.
 
 ### Notification Setting
 
-A user's on/off for one **category** of message — the [Weekly
-Summary](#weekly-summary) email is the first (`weekly_summary_email`). Each
+A user's on/off for one **category** of message: the [Weekly
+Summary](#weekly-summary) email (`weekly_summary_email`), which the app shows a
+switch for, and the [First Workout Nudge](#first-workout-nudge)
+(`first_workout_email`), which only its unsubscribe link turns off. Each
 setting has a default, on, and only what the user has changed is recorded, so
 a user who has changed nothing has every setting at its default. On the wire
 they are the `notification_settings` object, beside `push_enabled`.
@@ -318,6 +320,20 @@ it; so does deleting the account.
 
 _Avoid_: abandoned signup, drop-off, incomplete user.
 
+### First Workout Nudge
+
+An **email** to a user who finished onboarding, can use the app and has not
+trained yet, naming the first workout that is waiting for them. "Trained" means
+a [Completed Session](#completed-session), and one in progress counts too.
+
+Sent on a ladder of 1, 4 and 6 days after onboarding, at 10:00 local, then
+never again. Each step belongs to its own day: a missed one is skipped. On the
+day before a [Signup Trial](#signup-trial) ends, it says that. A user may
+unsubscribe from it (`first_workout_email`). It never mentions a price or
+subscribing.
+
+_Avoid_: activation email, onboarding email (onboarding is over by then).
+
 ### Weekly Summary
 
 An **email**, sent Monday at 08:00 local, telling a user how their last full
@@ -327,8 +343,7 @@ numbers, in the user's [Unit System](#unit-system).
 
 Sent only to users who trained in one of the two weeks it compares; a user who
 trained in neither hears from the [Inactivity Nudge](#inactivity-nudge)
-instead. It is the one email that is not about the user's account, so it is
-the one a user may unsubscribe from.
+instead. It is not about the user's account, so a user may unsubscribe from it.
 
 _Avoid_: weekly report, digest, recap.
 

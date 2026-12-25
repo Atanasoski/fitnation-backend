@@ -116,10 +116,12 @@ class SessionProgression
     /**
      * Which target a user actually sees, per CONTEXT.md.
      *
-     * A stored sets/reps/rest value wins when it holds anything; target_weight
-     * never does, because a Session Target Weight is recomputed on every read
-     * from the user's latest completed session. In total_reps mode the rep
-     * bounds are meaningless and are suppressed.
+     * A stored sets/reps/rest value wins when it holds anything. A stored
+     * target_weight wins only until there is history: a Session Target Weight
+     * is recomputed on every read from the user's latest completed session, and
+     * before the first one it is the weight typed into the plan (see
+     * typedStartingWeight()). In total_reps mode the rep bounds are
+     * meaningless and are suppressed.
      *
      * Per-row rather than part of forRows(), which keys by exercise id: two rows
      * carrying the same exercise share a calculation but resolve separately.
@@ -128,9 +130,9 @@ class SessionProgression
      * (ADR-0011): the last working session's weight, never raised, and no
      * lighter-weight offer.
      *
-     * Reads the row's session for its deload flag. Callers resolving many rows
-     * hand each row the session they already hold (setRelation), or every row
-     * lazy-loads it.
+     * Reads the row's session for its deload flag and its plan. Callers
+     * resolving many rows hand each row the session they already hold
+     * (setRelation), or every row lazy-loads it.
      *
      * @param  \App\Models\WorkoutSessionExercise  $row
      * @param  array{targets: array<string, mixed>, last_performance: array<string, mixed>|null}  $resolved
@@ -150,7 +152,7 @@ class SessionProgression
             'max_target_reps' => $row->max_target_reps ?: $calculated['max_target_reps'],
             'target_weight' => $isDeload && ! $isTotalReps && $lastPerformance !== null
                 ? $lastPerformance['weight']
-                : $calculated['target_weight'],
+                : $this->typedStartingWeight($row, $resolved) ?? $calculated['target_weight'],
             'total_reps_previous' => $calculated['total_reps_previous'],
             'total_reps_target' => $calculated['total_reps_target'],
             'rest_seconds' => $row->rest_seconds ?: $calculated['rest_seconds'],
@@ -192,15 +194,44 @@ class SessionProgression
      * A Deload Week session holds the weight, so it reads "working", or
      * "no_history" when there is no working session to hold.
      *
+     * A typed starting weight reads "working" too: it holds until there is a
+     * session to judge. "no_history" would tell the app that the weight is
+     * progression's own estimate.
+     *
      * @param  \App\Models\WorkoutSessionExercise  $row
      * @param  array{targets: array<string, mixed>, last_performance: array<string, mixed>|null}  $resolved
      */
     public function statusFor($row, array $resolved): ProgressionStatus
     {
+        if ($this->typedStartingWeight($row, $resolved) !== null) {
+            return ProgressionStatus::Working;
+        }
+
         if ($row->workoutSession?->is_deload) {
             return ProgressionStatus::unjudged($resolved['last_performance'] !== null);
         }
 
         return $resolved['targets']['progression_status'] ?? ProgressionStatus::NoHistory;
+    }
+
+    /**
+     * The weight the user or their coach typed into the plan for this row,
+     * while the user has no history on the exercise: where they start
+     * (GLOSSARY.md, Working Weight). Null when nobody typed one, and then
+     * progression's own estimate stands.
+     *
+     * @param  \App\Models\WorkoutSessionExercise  $row
+     * @param  array{targets: array<string, mixed>, last_performance: array<string, mixed>|null}  $resolved
+     */
+    private function typedStartingWeight($row, array $resolved): ?float
+    {
+        $weight = (float) $row->target_weight;
+
+        $canStartOnIt = $weight > 0
+            && $resolved['last_performance'] === null
+            && $resolved['targets']['progression_mode'] !== 'total_reps';
+
+        // Asked last: it reads the session's plan from the database.
+        return $canStartOnIt && $row->workoutSession?->followsWrittenPlan() ? $weight : null;
     }
 }

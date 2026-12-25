@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\SwapsExercise;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WorkoutTemplateExercise extends Model
 {
+    use SwapsExercise;
+
     protected $fillable = [
         'workout_template_id',
         'exercise_id',

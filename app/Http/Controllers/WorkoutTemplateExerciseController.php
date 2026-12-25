@@ -89,8 +89,8 @@ class WorkoutTemplateExerciseController extends Controller
     }
 
     /**
-     * Give a row another exercise from the plan's catalogue; its targets stay.
-     * The route scopes the row to the workout.
+     * Give a row another exercise from the plan's catalogue; its targets stay,
+     * but for the weight (SwapsExercise). The route scopes the row to the workout.
      */
     public function swap(Request $request, WorkoutTemplate $workoutTemplate, WorkoutTemplateExercise $workoutTemplateExercise): RedirectResponse
     {
@@ -98,7 +98,7 @@ class WorkoutTemplateExerciseController extends Controller
             'exercise_id' => ['required', 'integer', new ExerciseThePlanOffers($workoutTemplate->plan)],
         ]);
 
-        $workoutTemplateExercise->update(['exercise_id' => $validated['exercise_id']]);
+        $workoutTemplateExercise->swapTo((int) $validated['exercise_id']);
 
         return $this->back($workoutTemplate, $workoutTemplateExercise, 'Exercise swapped.');
     }

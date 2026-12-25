@@ -192,9 +192,9 @@ class PlanOutlineWorkoutsTest extends TestCase
         $this->assertEqualsWithDelta(45.36, (float) $workout->workoutTemplateExercises()->sole()->target_weight, 0.01);
     }
 
-    public function test_swapping_a_rows_exercise_keeps_its_targets(): void
+    public function test_swapping_a_rows_exercise_keeps_its_targets_but_not_its_weight(): void
     {
-        $row = $this->row($workout = WorkoutTemplate::factory()->create(['plan_id' => $this->plan->id]), ['target_sets' => 5, 'rest_seconds' => 200]);
+        $row = $this->row($workout = WorkoutTemplate::factory()->create(['plan_id' => $this->plan->id]), ['target_sets' => 5, 'rest_seconds' => 200, 'target_weight' => 100]);
         $front = $this->exercise('Front Squat');
 
         $this->actingAs($this->admin)
@@ -204,6 +204,7 @@ class PlanOutlineWorkoutsTest extends TestCase
         $row->refresh();
         $this->assertSame($front->id, $row->exercise_id);
         $this->assertSame([5, 200], [$row->target_sets, $row->rest_seconds]);
+        $this->assertEquals(0, $row->target_weight, 'typed for the exercise that left');
     }
 
     public function test_removing_a_row_keeps_the_order_contiguous_and_reopens_the_workout(): void

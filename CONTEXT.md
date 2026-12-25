@@ -194,8 +194,13 @@ kinds exist and they behave differently:
 - **Template target weight** — stored on the template's exercise row, edited
   directly by the user, and read back as stored.
 - **Session target weight** — recomputed on every read from the user's latest
-  completed session. A stored value on a session exercise is an input to that
-  calculation, never the answer.
+  completed session, which a stored value never outranks. Until there is one,
+  it is the weight typed into the plan the session was started from, or
+  progression's own estimate when nobody typed one. What a generated plan
+  stores is that estimate, not a typed weight.
+
+A typed weight belongs to its exercise: giving the row another exercise clears
+it.
 
 ## Time
 

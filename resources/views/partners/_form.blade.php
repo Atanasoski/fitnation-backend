@@ -236,6 +236,9 @@
                         <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                             <input type="checkbox" name="geo_prompt_enabled" value="1" @checked(old('geo_prompt_enabled', $partner->geo_prompt_enabled)) class="rounded border-gray-300 text-brand-500 dark:border-gray-700" /> Join Prompt enabled
                         </label>
+                        @unless (config('partners.join_prompt_enabled'))
+                            <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">The Join Prompt is switched off for every partner right now, so this has no effect.</p>
+                        @endunless
                         @error('geo_prompt_enabled') <p class="mt-1 text-theme-xs text-error-500">{{ $message }}</p> @enderror
                     </div>
                 </section>

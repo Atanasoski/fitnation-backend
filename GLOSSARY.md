@@ -9,7 +9,7 @@ A gym or business whose customers use Fit Nation under its branding. Customers a
 _Avoid_: gym (as a model name), tenant
 
 **House Partner**:
-Fit Nation itself, acting as the partner for everyone who joins without a gym. Identified server-side by configuration; API clients read the `is_house` flag on partner payloads, never an id. Cannot be deactivated.
+Fit Nation itself, acting as the partner for everyone who joins without a gym. Identified server-side by configuration; API clients read the `is_house` flag on partner payloads, never an id; on a user's own partner it is left out while the Join Prompt is switched off. Cannot be deactivated.
 _Avoid_: default partner, no-partner
 
 **Gym Signup**:
@@ -21,7 +21,7 @@ The one-way move of a customer from the House Partner to a Partner, accepted fro
 _Avoid_: switch, transfer
 
 **Join Prompt**:
-The offer to join a nearby Partner, shown to an eligible House Partner customer whose location falls inside one of that Partner's Gym Locations — between registration and Onboarding, and whenever the app comes to the foreground thereafter. Eligible means: on the House Partner, no active subscription, not staff. Declining ("Not interested") permanently silences the prompt for that Partner; snoozing ("Maybe later", or dismissing without choosing) silences it for 24 hours, indefinitely repeatable.
+The offer to join a nearby Partner, shown to an eligible House Partner customer whose location falls inside one of that Partner's Gym Locations — between registration and Onboarding, and whenever the app comes to the foreground thereafter. Eligible means: on the House Partner, no active subscription, not staff. Declining ("Not interested") permanently silences the prompt for that Partner; snoozing ("Maybe later", or dismissing without choosing) silences it for 24 hours, indefinitely repeatable. Can be switched off for everyone at once (`config/partners.php`), and is; app 1.0.16 and later don't have it.
 
 **Gym Location**:
 A geographic point with a radius marking where a Partner's gym is; a Partner may have several. A customer "near" a Partner is one inside any of its Gym Locations. Partners only match when the Join Prompt is enabled for them.

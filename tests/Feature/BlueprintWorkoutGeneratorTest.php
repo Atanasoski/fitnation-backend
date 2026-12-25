@@ -69,27 +69,26 @@ class BlueprintWorkoutGeneratorTest extends TestCase
     {
         return [
             'PUSH express' => [['UPPER_PUSH'], 30, 'PUSH', ['main_press', 'overhead_press', 'triceps'], [3, 3, 3]],
-            'PUSH standard' => [['UPPER_PUSH'], 60, 'PUSH', ['main_press', 'incline_press', 'overhead_press', 'side_delts', 'triceps'], [3, 3, 3, 3, 3]],
+            'PUSH standard' => [['UPPER_PUSH'], 60, 'PUSH', ['main_press', 'incline_press', 'overhead_press', 'side_delts', 'triceps', 'chest_iso'], [3, 3, 3, 3, 3, 3]],
             'PUSH extended' => [['UPPER_PUSH'], 90, 'PUSH', ['main_press', 'incline_press', 'overhead_press', 'side_delts', 'triceps', 'chest_iso'], [4, 3, 4, 3, 3, 3]],
             'PULL express' => [['UPPER_PULL'], 30, 'PULL', ['vertical_pull', 'heavy_row', 'biceps'], [3, 3, 3]],
-            'PULL standard' => [['UPPER_PULL'], 60, 'PULL', ['vertical_pull', 'heavy_row', 'second_row', 'rear_delts', 'biceps'], [3, 3, 3, 3, 3]],
+            'PULL standard' => [['UPPER_PULL'], 60, 'PULL', ['vertical_pull', 'heavy_row', 'second_row', 'rear_delts', 'biceps', 'lats_iso'], [3, 3, 3, 3, 3, 3]],
             'PULL extended' => [['UPPER_PULL'], 90, 'PULL', ['vertical_pull', 'heavy_row', 'second_row', 'rear_delts', 'biceps', 'lats_iso'], [4, 4, 3, 3, 3, 3]],
             'UPPER express' => [['UPPER_PUSH', 'UPPER_PULL'], 30, 'UPPER', ['chest_press', 'heavy_pull', 'press_2'], [3, 3, 3]],
-            'UPPER standard' => [['UPPER_PUSH', 'UPPER_PULL'], 60, 'UPPER', ['chest_press', 'heavy_pull', 'press_2', 'second_pull', 'side_delts'], [3, 3, 3, 3, 3]],
+            'UPPER standard' => [['UPPER_PUSH', 'UPPER_PULL'], 60, 'UPPER', ['chest_press', 'heavy_pull', 'press_2', 'second_pull', 'side_delts', 'arms'], [3, 3, 3, 3, 3, 3]],
             'UPPER extended' => [['UPPER_PUSH', 'UPPER_PULL'], 90, 'UPPER', ['chest_press', 'heavy_pull', 'press_2', 'second_pull', 'side_delts', 'arms'], [4, 4, 3, 3, 3, 3]],
             // Push+pull+arms (the split seeder's Upper Body day) is an UPPER
-            // day in any order; its arms slot is tier 3, so arm work arrives
-            // at Extended only (#127).
-            'UPPER via push+pull+arms standard' => [['UPPER_PUSH', 'UPPER_PULL', 'ARMS'], 60, 'UPPER', ['chest_press', 'heavy_pull', 'press_2', 'second_pull', 'side_delts'], [3, 3, 3, 3, 3]],
+            // day in any order (#127).
+            'UPPER via push+pull+arms standard' => [['UPPER_PUSH', 'UPPER_PULL', 'ARMS'], 60, 'UPPER', ['chest_press', 'heavy_pull', 'press_2', 'second_pull', 'side_delts', 'arms'], [3, 3, 3, 3, 3, 3]],
             'UPPER via arms+pull+push extended' => [['ARMS', 'UPPER_PULL', 'UPPER_PUSH'], 90, 'UPPER', ['chest_press', 'heavy_pull', 'press_2', 'second_pull', 'side_delts', 'arms'], [4, 4, 3, 3, 3, 3]],
             'LOWER express' => [['LOWER'], 30, 'LOWER', ['quad_compound', 'hinge', 'ham_iso'], [3, 3, 3]],
-            'LOWER standard' => [['LOWER'], 60, 'LOWER', ['quad_compound', 'hinge', 'quad_iso', 'ham_iso', 'calves'], [3, 3, 3, 3, 3]],
+            'LOWER standard' => [['LOWER'], 60, 'LOWER', ['quad_compound', 'hinge', 'quad_iso', 'ham_iso', 'calves', 'abs'], [3, 3, 3, 3, 3, 3]],
             'LOWER extended' => [['LOWER'], 90, 'LOWER', ['quad_compound', 'hinge', 'quad_iso', 'ham_iso', 'calves', 'abs'], [4, 4, 3, 3, 3, 3]],
             'FULL_BODY express' => [['LOWER', 'UPPER_PUSH', 'UPPER_PULL'], 30, 'FULL_BODY', ['lower_compound', 'push', 'pull'], [3, 3, 3]],
-            'FULL_BODY standard' => [['LOWER', 'UPPER_PUSH', 'UPPER_PULL'], 60, 'FULL_BODY', ['lower_compound', 'push', 'pull', 'lower_iso', 'delts_arms'], [3, 3, 3, 3, 3]],
+            'FULL_BODY standard' => [['LOWER', 'UPPER_PUSH', 'UPPER_PULL'], 60, 'FULL_BODY', ['lower_compound', 'push', 'pull', 'lower_iso', 'delts_arms', 'core'], [3, 3, 3, 3, 3, 3]],
             'FULL_BODY extended' => [['LOWER', 'UPPER_PUSH', 'UPPER_PULL'], 90, 'FULL_BODY', ['lower_compound', 'push', 'pull', 'lower_iso', 'delts_arms', 'core'], [4, 4, 3, 3, 3, 3]],
             'ARMS express' => [['ARMS'], 30, 'ARMS', ['overhead_press', 'biceps_heavy', 'triceps_heavy'], [3, 3, 3]],
-            'ARMS standard' => [['ARMS'], 60, 'ARMS', ['overhead_press', 'biceps_heavy', 'triceps_heavy', 'side_delts', 'arms_finisher'], [3, 3, 3, 3, 3]],
+            'ARMS standard' => [['ARMS'], 60, 'ARMS', ['overhead_press', 'biceps_heavy', 'triceps_heavy', 'side_delts', 'arms_finisher', 'rear_delts'], [3, 3, 3, 3, 3, 3]],
             'ARMS extended' => [['ARMS'], 90, 'ARMS', ['overhead_press', 'biceps_heavy', 'triceps_heavy', 'side_delts', 'arms_finisher', 'rear_delts'], [4, 4, 3, 3, 3, 3]],
         ];
     }
@@ -260,28 +259,29 @@ class BlueprintWorkoutGeneratorTest extends TestCase
 
     public function test_a_skipped_slots_sets_move_one_at_a_time_to_the_earliest_filled_slots(): void
     {
-        // No SHOULDER_RAISE, no UPPER_PUSH isolation, no bodyweight stand-in:
-        // side_delts skips at waterfall level 4 and its 3 sets cascade.
+        // No FLY, no second UPPER_PUSH isolation, no bodyweight stand-in:
+        // chest_iso skips at waterfall level 4 and its 3 sets cascade.
         $this->catalogExercise('PRESS', 'UPPER_PUSH', 'BARBELL', 'FLAT');
         $this->catalogExercise('PRESS', 'UPPER_PUSH', 'BARBELL', 'INCLINE');
         $this->catalogExercise('PRESS', 'UPPER_PUSH', 'BARBELL', 'VERTICAL');
+        $this->catalogExercise('SHOULDER_RAISE', 'UPPER_PUSH', 'DUMBBELL');
         $this->catalogExercise('ELBOW_EXTENSION', 'ARMS', 'CABLE');
 
         $rows = $this->generateDay($this->user, ['UPPER_PUSH'], ['duration_minutes' => 45])->rows;
 
         $this->assertSame(
-            ['main_press', 'incline_press', 'overhead_press', 'triceps'],
+            ['main_press', 'incline_press', 'overhead_press', 'side_delts', 'triceps'],
             array_column($rows, 'slot_key'),
         );
-        $this->assertSame([4, 4, 4, 3], array_column($rows, 'target_sets'));
+        $this->assertSame([4, 4, 4, 3, 3], array_column($rows, 'target_sets'));
     }
 
     public function test_redistributed_sets_cap_at_slot_sets_plus_one_and_the_rest_are_dropped(): void
     {
         // Bodyweight-only arms day: pike push-up serves overhead_press, the
         // bench dip serves biceps_heavy via level-2 relaxation, and the
-        // remaining three slots skip — 9 orphaned sets chase two rows
-        // capped at 4 each, so 7 are dropped by design.
+        // remaining four slots skip — 12 orphaned sets chase two rows
+        // capped at 4 each, so 10 are dropped by design.
         $this->catalogExercise('PRESS', 'UPPER_PUSH', 'BODYWEIGHT', 'VERTICAL');
         $this->catalogExercise('ELBOW_EXTENSION', 'ARMS', 'BODYWEIGHT');
 
@@ -349,7 +349,7 @@ class BlueprintWorkoutGeneratorTest extends TestCase
         $rows = $this->generateDay($this->user, [], ['duration_minutes' => 60])->rows;
 
         $this->assertSame(
-            ['push', 'lower_compound', 'pull', 'delts_arms', 'lower_iso'],
+            ['push', 'lower_compound', 'pull', 'delts_arms', 'lower_iso', 'core'],
             array_column($rows, 'slot_key'),
         );
     }
@@ -357,7 +357,7 @@ class BlueprintWorkoutGeneratorTest extends TestCase
     /**
      * Fragment-composed days (#112): a combination matching no Blueprint
      * concatenates its regions' Fragments in request order, tier-filters,
-     * and trims fairly to the tier's set budget (10/16/22): the region
+     * and trims fairly to the tier's set budget (10/18/22): the region
      * holding the most sets loses its last slot (ties: the later-requested
      * region), and no region loses its first slot while another still has
      * two (#127).
@@ -368,8 +368,8 @@ class BlueprintWorkoutGeneratorTest extends TestCase
     {
         return [
             'push+lower express' => [['UPPER_PUSH', 'LOWER'], 30, ['main_press', 'quad_compound', 'hinge'], [3, 3, 3]],
-            'push+lower standard' => [['UPPER_PUSH', 'LOWER'], 60, ['main_press', 'secondary_press', 'quad_compound', 'hinge', 'ham_iso'], [3, 3, 3, 3, 3]],
-            'lower+push standard follows request order' => [['LOWER', 'UPPER_PUSH'], 60, ['quad_compound', 'hinge', 'ham_iso', 'main_press', 'secondary_press'], [3, 3, 3, 3, 3]],
+            'push+lower standard' => [['UPPER_PUSH', 'LOWER'], 60, ['main_press', 'secondary_press', 'chest_iso', 'quad_compound', 'hinge', 'ham_iso'], [3, 3, 3, 3, 3, 3]],
+            'lower+push standard follows request order' => [['LOWER', 'UPPER_PUSH'], 60, ['quad_compound', 'hinge', 'ham_iso', 'main_press', 'secondary_press', 'chest_iso'], [3, 3, 3, 3, 3, 3]],
             'arms+core express' => [['ARMS', 'CORE'], 30, ['biceps', 'triceps', 'trunk_flexion'], [3, 3, 3]],
             'arms+core standard' => [['ARMS', 'CORE'], 60, ['biceps', 'triceps', 'side_delts', 'trunk_flexion', 'rotation'], [3, 3, 3, 3, 3]],
             'core alone standard' => [['CORE'], 60, ['trunk_flexion', 'rotation'], [3, 3]],
@@ -381,9 +381,9 @@ class BlueprintWorkoutGeneratorTest extends TestCase
             // slot, then the later-requested UPPER_PUSH its only one — no
             // region empties while another keeps two.
             'four regions trim at express' => [['ARMS', 'CORE', 'LOWER', 'UPPER_PUSH'], 30, ['biceps', 'trunk_flexion', 'quad_compound'], [3, 3, 3]],
-            // Standard, 21 sets > 16: ARMS holds the most and loses
-            // side_delts; then the 6–6–6 tie trims the later UPPER_PUSH.
-            'three regions trim at standard' => [['ARMS', 'CORE', 'UPPER_PUSH'], 60, ['biceps', 'triceps', 'trunk_flexion', 'rotation', 'main_press'], [3, 3, 3, 3, 3]],
+            // Standard, 24 sets > 18: the 9–9 tie trims the later-requested
+            // UPPER_PUSH; then ARMS holds the most and loses side_delts.
+            'three regions trim at standard' => [['ARMS', 'CORE', 'UPPER_PUSH'], 60, ['biceps', 'triceps', 'trunk_flexion', 'rotation', 'main_press', 'secondary_press'], [3, 3, 3, 3, 3, 3]],
             // Extended: 9 slots, 27 sets > 22 — and no Extended +1 bonus:
             // the set budget is a fragment day's whole volume mechanism.
             'three regions trim at extended' => [['UPPER_PUSH', 'LOWER', 'ARMS'], 90, ['main_press', 'secondary_press', 'chest_iso', 'quad_compound', 'hinge', 'biceps', 'triceps'], [3, 3, 3, 3, 3, 3, 3]],
@@ -441,10 +441,10 @@ class BlueprintWorkoutGeneratorTest extends TestCase
         $order = 'heavy compound lifts first, then isolation work.';
 
         return [
-            'a mixed push day names the order of work' => [['UPPER_PUSH'], 60, "Push day, 60 min: 5 exercises, {$order}"],
+            'a mixed push day names the order of work' => [['UPPER_PUSH'], 60, "Push day, 60 min: 6 exercises, {$order}"],
             'a mixed legs day names the order of work' => [['LOWER', 'CORE'], 30, "Legs day, 30 min: 3 exercises, {$order}"],
             'push+pull+arms is an upper day' => [['UPPER_PUSH', 'UPPER_PULL', 'ARMS'], 90, "Upper Body day, 90 min: 6 exercises, {$order}"],
-            'full body names no focus' => [['UPPER_PULL', 'UPPER_PUSH', 'LOWER'], 60, "Full Body day, 60 min: 5 exercises, {$order}"],
+            'full body names no focus' => [['UPPER_PULL', 'UPPER_PUSH', 'LOWER'], 60, "Full Body day, 60 min: 6 exercises, {$order}"],
             'an all-isolation composed day is named from its regions' => [['ARMS', 'CORE'], 45, 'Arms & Core day, 45 min: 5 exercises.'],
             'an all-isolation core day' => [['CORE'], 60, 'Core day, 60 min: 2 exercises.'],
         ];
@@ -475,9 +475,9 @@ class BlueprintWorkoutGeneratorTest extends TestCase
     public static function skippedSlotDescriptionTable(): array
     {
         return [
-            'two skipped slots' => [60, 'Push day, 60 min: 3 exercises. '
-                .'No suitable exercise was available for side delts or triceps, so their sets went to earlier exercises.'],
-            'three skipped slots' => [90, 'Push day, 90 min: 3 exercises. '
+            'a 60 minute day' => [60, 'Push day, 60 min: 3 exercises. '
+                .'No suitable exercise was available for side delts, triceps or chest fly, so their sets went to earlier exercises.'],
+            'a 90 minute day' => [90, 'Push day, 90 min: 3 exercises. '
                 .'No suitable exercise was available for side delts, triceps or chest fly, so their sets went to earlier exercises.'],
         ];
     }
@@ -496,8 +496,8 @@ class BlueprintWorkoutGeneratorTest extends TestCase
 
     /**
      * An Arms day whose catalog has no press fills only its isolation
-     * Slots: the overhead press skips, and the description names no order
-     * of work.
+     * Slots: the overhead press skips (so do the rear delts, which nothing
+     * here trains), and the description names no order of work.
      */
     public function test_an_arms_day_filling_only_isolation_slots_names_no_order_of_work(): void
     {
@@ -511,7 +511,7 @@ class BlueprintWorkoutGeneratorTest extends TestCase
 
         $this->assertSame(
             'Arms day, 60 min: 4 exercises. '
-                .'No suitable exercise was available for overhead press, so their sets went to earlier exercises.',
+                .'No suitable exercise was available for overhead press or rear delts, so their sets went to earlier exercises.',
             $description,
         );
     }
@@ -590,7 +590,7 @@ class BlueprintWorkoutGeneratorTest extends TestCase
         $rows = $this->generateDay($this->user, ['FULL_BODY'], ['duration_minutes' => 60])->rows;
 
         $this->assertSame(
-            ['push', 'lower_compound', 'pull', 'delts_arms', 'lower_iso'],
+            ['push', 'lower_compound', 'pull', 'delts_arms', 'lower_iso', 'core'],
             array_column($rows, 'slot_key'),
         );
     }
@@ -841,10 +841,10 @@ class BlueprintWorkoutGeneratorTest extends TestCase
 
         $rows = $workout->rows;
         $this->assertSame(
-            ['main_press', 'incline_press', 'overhead_press', 'side_delts', 'triceps'],
+            ['main_press', 'incline_press', 'overhead_press', 'side_delts', 'triceps', 'chest_iso'],
             array_column($rows, 'slot_key'),
         );
-        $this->assertSame([1, 2, 3, 4, 5], array_column($rows, 'order'));
+        $this->assertSame([1, 2, 3, 4, 5, 6], array_column($rows, 'order'));
 
         $slots = collect((new BlueprintRepository)->blueprint('PUSH')->slots())->keyBy('key');
 

@@ -19,9 +19,9 @@ final class BlueprintResolver
         'UPPER_PULL' => 'PULL',
         'ARMS|UPPER_PULL' => 'PULL',
         'UPPER_PULL|UPPER_PUSH' => 'UPPER',
-        // UPPER's arms slot is tier 3, so arm work arrives at Extended only
-        // — accepted (#127): a complete upper day beats a composed day
-        // with biceps but no triceps.
+        // UPPER has a single arms slot, for biceps or triceps — accepted
+        // (#127): a complete upper day beats a composed day with biceps
+        // but no triceps.
         'ARMS|UPPER_PULL|UPPER_PUSH' => 'UPPER',
         'LOWER' => 'LOWER',
         'CORE|LOWER' => 'LOWER',

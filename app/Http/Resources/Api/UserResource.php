@@ -46,10 +46,13 @@ class UserResource extends JsonResource
                     'visual_identity' => $this->partner->identity
                         ? new PartnerVisualIdentityResource($this->partner->identity)
                         : null,
-                    'paywall_offering_id' => $this->partner->paywallOfferingId(),
+                    'paywall_offering_id' => $this->paywallOfferingId(),
                 ];
             }),
             'onboarding_completed_at' => $this->onboarding_completed_at,
+            // Null until answered: the app asks in onboarding only when it reads
+            // null here, and never when a server leaves the key out.
+            'heard_from' => $this->heard_from?->value,
             'push_enabled' => $this->push_enabled,
             'notification_settings' => [
                 WeeklySummary::SETTING => $this->notificationSetting(WeeklySummary::SETTING, WeeklySummary::DEFAULT),
@@ -65,7 +68,7 @@ class UserResource extends JsonResource
                 'free_access_kind' => $this->freeAccessKind()?->value,
                 'access_source' => AccessSources::sourceOf($this->resource)->value,
                 'enforced' => (bool) config('subscriptions.enforced'),
-                'signup_trial_days' => User::signupTrialDays(),
+                'signup_trial_days' => $this->signupTrialDays(),
             ],
             'nutrition' => NutritionAccess::canOpen($this->resource),
             'created_at' => $this->created_at,

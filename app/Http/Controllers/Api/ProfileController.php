@@ -30,7 +30,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         // Update user fields (exclude profile_photo as it needs special handling)
-        $userFields = ['name', 'email'];
+        $userFields = ['name', 'email', 'heard_from'];
         $userData = array_intersect_key($validated, array_flip($userFields));
         if (! empty($userData)) {
             $user->fill($userData);

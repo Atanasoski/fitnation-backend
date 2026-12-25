@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Enums\Entitlement;
 use App\Enums\FitnessGoal;
 use App\Enums\FreeAccessKind;
+use App\Enums\HeardFrom;
 use App\Enums\PlanType;
+use App\Enums\TrialGroup;
 use App\Enums\UnitSystem;
 use App\Notifications\VerifyEmail;
 use Carbon\CarbonInterface;
@@ -38,8 +40,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'profile_photo',
         'partner_id',
+        'trial_group',
         'last_login_at',
         'onboarding_completed_at',
+        'heard_from',
         'social_provider',
         'social_provider_id',
         'email_verified_at',
@@ -79,10 +83,12 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'last_login_at' => 'datetime',
             'onboarding_completed_at' => 'datetime',
+            'heard_from' => HeardFrom::class,
             'push_enabled' => 'boolean',
             'notification_settings' => 'array',
             'grace_period_ends_at' => 'datetime',
             'free_access_kind' => FreeAccessKind::class,
+            'trial_group' => TrialGroup::class,
         ];
     }
 
@@ -411,11 +417,12 @@ class User extends Authenticatable implements MustVerifyEmail
      * grace_period_ends_at, so the paywall takes over when the date passes.
      * Once per account: a user who already had any free access (an earlier
      * trial, Complimentary Access, the launch grace — even one since ended)
-     * never gets one. Returns whether a trial was started.
+     * never gets one, and neither does a user whose free days come from the
+     * store. Returns whether a trial was started.
      */
     public function startSignupTrial(): bool
     {
-        $days = self::signupTrialDays();
+        $days = $this->signupTrialDays();
 
         if ($days === 0 || $this->grace_period_ends_at !== null || $this->free_access_kind !== null) {
             return false;
@@ -427,11 +434,37 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * The configured Signup Trial length in days; 0 means none.
+     * The length in days of the Signup Trial this user gets; 0 means none.
      */
-    public static function signupTrialDays(): int
+    public function signupTrialDays(): int
     {
-        return max(0, (int) config('subscriptions.signup_trial_days', 0));
+        return $this->startsWithStoreTrial() ? 0 : max(0, (int) config('subscriptions.signup_trial_days', 0));
+    }
+
+    /**
+     * This user's free days come from the store, as the start of a
+     * subscription, instead of our Signup Trial: the store half of the Trial
+     * Test (CONTEXT.md). Only while the test is on, so switching it off gives
+     * everyone the Signup Trial and the standard plans again, and only at the
+     * House Partner: whoever joins a gym gets what that gym's members get.
+     */
+    public function startsWithStoreTrial(): bool
+    {
+        return $this->trial_group === TrialGroup::StoreTrial
+            && TrialGroup::storeTrialPercent() > 0
+            && $this->partner_id === Partner::houseId();
+    }
+
+    /**
+     * The RevenueCat offering this user's paywall sells; null for the standard
+     * one. Either the plans with a store trial, or their partner's Paywall
+     * Discount.
+     */
+    public function paywallOfferingId(): ?string
+    {
+        return $this->startsWithStoreTrial()
+            ? TrialGroup::STORE_TRIAL_OFFERING
+            : $this->partner?->paywallOfferingId();
     }
 
     /**

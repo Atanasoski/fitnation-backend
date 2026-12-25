@@ -19,11 +19,24 @@ use App\Enums\Entitlement;
 // from Settings, so a discount in the standard group would be open to all).
 // Google Play: `com.fitnation.app.discount<percent>.<period>`, because Play caps
 // product IDs at 40 characters.
+//
+// The Trial Test (TrialGroup) sells the standard plans once more, as products
+// that start with the store's free trial. On the App Store they belong in the
+// standard subscription group, which is what keeps a trial to one per person.
 return [
     'com.fitnation.app.premium.monthly' => [Entitlement::AppAccess],
     'com.fitnation.app.premium.yearly' => [Entitlement::AppAccess],
     'com.fitnation.app.premium.monthly:monthly' => [Entitlement::AppAccess],
     'com.fitnation.app.premium.yearly:yearly' => [Entitlement::AppAccess],
+
+    // Trial Test: App Store, then Google Play as the webhook sends them and as
+    // Subscription Sync reads them.
+    'com.fitnation.app.premium.trial.monthly' => [Entitlement::AppAccess],
+    'com.fitnation.app.premium.trial.yearly' => [Entitlement::AppAccess],
+    'com.fitnation.app.trial.monthly:monthly' => [Entitlement::AppAccess],
+    'com.fitnation.app.trial.yearly:yearly' => [Entitlement::AppAccess],
+    'com.fitnation.app.trial.monthly' => [Entitlement::AppAccess],
+    'com.fitnation.app.trial.yearly' => [Entitlement::AppAccess],
 
     // Paywall Discount, App Store.
     'com.fitnation.app.premium.discount10.monthly' => [Entitlement::AppAccess],

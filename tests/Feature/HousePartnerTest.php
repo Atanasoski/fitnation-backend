@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TrialGroup;
 use App\Models\Partner;
 use App\Models\Role;
 use App\Models\User;
@@ -45,6 +46,19 @@ class HousePartnerTest extends TestCase
         ])->assertOk();
 
         $this->assertSame($this->house->id, User::where('email', 'social@example.com')->firstOrFail()->partner_id);
+    }
+
+    public function test_social_sign_ups_take_part_in_the_trial_test_too(): void
+    {
+        config(['subscriptions.store_trial_percent' => 100]);
+        $this->fakeGoogleKeys();
+
+        $this->postJson('/api/auth/social', [
+            'provider' => 'google',
+            'token' => $this->googleToken('sub-3', 'social3@example.com'),
+        ])->assertOk()->assertJsonPath('user.subscription.signup_trial_days', 0);
+
+        $this->assertSame(TrialGroup::StoreTrial, User::where('email', 'social3@example.com')->firstOrFail()->trial_group);
     }
 
     public function test_social_sign_in_with_an_inactive_partner_lands_on_the_configured_house_partner(): void

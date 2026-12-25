@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\TrialGroup;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\UserResource;
 use App\Models\Partner;
@@ -174,6 +175,7 @@ class SocialAuthController extends Controller
                 'name' => $name ?? $identity['name'] ?? 'Member',
                 'email' => $identity['email'] ?? $identity['sub'].'@noemail.fitnation.mk',
                 'partner_id' => $partnerId,
+                'trial_group' => TrialGroup::forNewAccount($partnerId),
                 'social_provider' => $provider,
                 'social_provider_id' => $identity['sub'],
                 'email_verified_at' => now(),

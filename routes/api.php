@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\ExerciseClassificationController;
 use App\Http\Controllers\Api\ExerciseController;
 use App\Http\Controllers\Api\FitnessMetricsController;
+use App\Http\Controllers\Api\GrowthReportController;
 use App\Http\Controllers\Api\GymJoinController;
 use App\Http\Controllers\Api\JoinPromptDismissalController;
 use App\Http\Controllers\Api\MuscleGroupController;
@@ -56,6 +57,10 @@ Route::post('/public/stations/{code}/events', [PublicStationController::class, '
 // Public webhooks (signature-verified)
 Route::webhooks('webhooks/revenuecat', 'revenuecat')
     ->middleware('throttle:60,1');
+
+// The weekly growth report's numbers: counts only, behind its own token
+Route::get('/growth/weekly', [GrowthReportController::class, 'weekly'])
+    ->middleware('throttle:10,1');
 
 // Protected endpoints
 Route::middleware('auth:sanctum')->name('api.')->group(function () {

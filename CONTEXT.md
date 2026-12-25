@@ -400,13 +400,25 @@ not this, and is not called grace either.
 
 ### Signup Trial
 
-Free access every new user gets for a fixed number of days from the moment
-they finish onboarding, with no payment and no store involved. Once per
-account. We set its length, not the stores. Distinct from
+Free access a new user gets for a fixed number of days from the moment they
+finish onboarding, with no payment and no store involved. Once per account. We
+set its length, not the stores. Every new user gets one, except the store half
+of the [Trial Test](#trial-test). Distinct from
 [Complimentary Access](#complimentary-access) (granted by an admin) and from a
 store **Trial** (part of a subscription).
 
 _Avoid_: free trial (alone — ambiguous with the store trial), grace period.
+
+### Trial Test
+
+A comparison of two ways to start, for new customers of the
+[House Partner](#house-partner). One half gets the
+[Signup Trial](#signup-trial) and meets the paywall when it ends. The other
+half meets the paywall right after onboarding, with plans that begin with a
+store **Trial**. Which half is drawn when the account is created and never
+changes. The winner is the half with more paying users per 100 sign-ups.
+
+_Avoid_: experiment, cohort, variant A and B (say which half).
 
 ### Free Access
 

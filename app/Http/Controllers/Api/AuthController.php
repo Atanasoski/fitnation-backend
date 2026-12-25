@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\TrialGroup;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\UserResource;
 use App\Models\Partner;
@@ -43,7 +44,8 @@ class AuthController extends Controller
             'name' => '',
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'partner_id' => $validated['partner_id'],
+            'partner_id' => $partner->id,
+            'trial_group' => TrialGroup::forNewAccount($partner->id),
             'email_verified_at' => $isGymSignup ? now() : null,
         ]);
 
